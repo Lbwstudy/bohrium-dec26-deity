@@ -7,11 +7,14 @@ description: Audit and repair two-panel XRD SVG figures against ground-truth dat
 
 Automatically audit a two-panel XRD figure package (`figure.svg`, `figure.png`, `data.json`, `tools/svg2png.py`) against `data.json`, fix only verified annotation/color errors without touching experimental curve data, and re-export `figure.png` + `issues.json` + `result.json`.
 
-## Usage
+## Usage (Harbor Runtime: `/input/` → `/app/output/`)
+1. Inspect `/input/case.json` and `/input/task.md` to locate the XRD package directory (usually `/input/` or a subdirectory containing `figure.svg` and `data.json`).
+2. Run the audit & repair script outputting directly to `/app/output`:
 ```bash
-python3 fix_figure.py <图稿包目录> <输出目录>
+python3 /skills/weekly-skill/scripts/fix_figure.py /input /app/output
 ```
-*(Also runnable as `python3 scripts/fix_figure.py <图稿包目录> <输出目录>`.)*
+*(Or pass the exact subdirectory under `/input/` if `figure.svg` and `data.json` are nested.)*
+3. Verify `/app/output/figure.svg`, `/app/output/figure.png`, `/app/output/issues.json`, and `/app/output/result.json` all exist, and ensure `/app/output/result.json` includes `case_id` and every field required by `/input/case.json` `output_contract`.
 
 ## Workflow & Rules
 1. **Inspect Inputs**: Read `<图稿包目录>/data.json` and `<图稿包目录>/figure.svg`.
