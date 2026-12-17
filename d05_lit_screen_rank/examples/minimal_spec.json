@@ -1,15 +1,12 @@
 {
-  "query": "solid-state electrolyte Li7La3Zr2O12 ionic conductivity",
-  "inclusion_criteria": [
-    "peer-reviewed",
-    "reports ionic conductivity"
-  ],
-  "exclusion_criteria": [
-    "review only without primary data"
-  ],
-  "weights": {
-    "relevance": 0.5,
-    "recency": 0.2,
-    "rigor": 0.3
-  }
+  "case_id": "demo-d05",
+  "candidates": [
+    {
+      "id": "p1",
+      "title": "Paper A",
+      "year": 2025,
+      "relevance_score": 85,
+      "rigor_score": 80
+    }
+  ]
 }

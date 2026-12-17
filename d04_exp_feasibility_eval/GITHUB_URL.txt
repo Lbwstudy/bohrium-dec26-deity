@@ -1,2 +1,1 @@
 https://github.com/Lbwstudy/bohrium-dec26-deity/tree/main/d04_exp_feasibility_eval
-SKILL.md

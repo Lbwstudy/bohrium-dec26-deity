@@ -1,0 +1,8 @@
+{
+  "case_id": "demo-d01",
+  "sources": [
+    "crossref",
+    "europepmc"
+  ],
+  "query": "solid-state electrolyte"
+}

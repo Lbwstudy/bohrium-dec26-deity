@@ -1,0 +1,11 @@
+{
+  "_note": "ILLUSTRATIVE EXAMPLE ONLY - NOT A FORMAL CASE ANSWER",
+  "case_id": "demo-d01",
+  "status": "completed",
+  "merged_records": [],
+  "degraded_sources": [],
+  "stats": {
+    "raw_record_count": 0,
+    "merged_record_count": 0
+  }
+}
