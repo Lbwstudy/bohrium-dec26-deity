@@ -1,0 +1,14 @@
+{
+  "case_id": "demo-d06",
+  "text": "$F = m * a$",
+  "substitutions": [
+    {
+      "expr": "m * a",
+      "vars": {
+        "m": 10,
+        "a": 9.8
+      },
+      "expected": 98.0
+    }
+  ]
+}

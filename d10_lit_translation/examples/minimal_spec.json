@@ -1,0 +1,9 @@
+{
+  "case_id": "demo-d10",
+  "paragraphs": [
+    {
+      "source": "Accuracy reached 95% [1].",
+      "target": "准确率达到 95% [1]。"
+    }
+  ]
+}

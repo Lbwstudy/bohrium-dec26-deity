@@ -1,0 +1,19 @@
+{
+  "case_id": "demo-d08",
+  "budget_limit": 1000,
+  "parameter_bounds": {
+    "temp_c": {
+      "min": 20,
+      "max": 80
+    }
+  },
+  "candidate_plans": [
+    {
+      "version": "v1",
+      "params": {
+        "temp_c": 60
+      },
+      "cost": 500
+    }
+  ]
+}
