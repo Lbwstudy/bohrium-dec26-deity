@@ -1,0 +1,8 @@
+{
+  "skill": "bioseq-annot",
+  "title": "生物序列注释与分析",
+  "required_outputs": [
+    "result.json",
+    "bioseq-annot_artifact.md"
+  ]
+}

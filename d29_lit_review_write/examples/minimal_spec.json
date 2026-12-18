@@ -1,0 +1,8 @@
+{
+  "skill": "lit-review-write",
+  "title": "综述论文撰写",
+  "required_outputs": [
+    "result.json",
+    "lit-review-write_artifact.md"
+  ]
+}

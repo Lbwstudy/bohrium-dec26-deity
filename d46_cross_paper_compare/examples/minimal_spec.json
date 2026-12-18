@@ -1,0 +1,7 @@
+{
+  "skill": "cross-paper-compare",
+  "title": "多篇文献对比分析",
+  "required_outputs": [
+    "result.json"
+  ]
+}

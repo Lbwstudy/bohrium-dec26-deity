@@ -1,0 +1,8 @@
+{
+  "skill": "chem-reaction-plan",
+  "title": "化学合成路线规划",
+  "required_outputs": [
+    "result.json",
+    "chem-reaction-plan_artifact.md"
+  ]
+}

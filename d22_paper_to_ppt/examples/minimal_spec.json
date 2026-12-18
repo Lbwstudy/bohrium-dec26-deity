@@ -1,0 +1,8 @@
+{
+  "skill": "paper-to-ppt",
+  "title": "论文转学术 PPT",
+  "required_outputs": [
+    "result.json",
+    "paper-to-ppt_artifact.md"
+  ]
+}

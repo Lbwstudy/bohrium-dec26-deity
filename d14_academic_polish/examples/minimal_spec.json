@@ -1,0 +1,8 @@
+{
+  "skill": "academic-polish",
+  "title": "学术语言润色",
+  "required_outputs": [
+    "result.json",
+    "academic-polish_artifact.md"
+  ]
+}

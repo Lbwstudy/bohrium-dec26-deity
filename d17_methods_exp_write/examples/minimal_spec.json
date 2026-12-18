@@ -1,0 +1,8 @@
+{
+  "skill": "methods-exp-write",
+  "title": "方法与实验章节写作",
+  "required_outputs": [
+    "result.json",
+    "methods-exp-write_artifact.md"
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "skill": "peer-review-resp",
+  "title": "审稿意见回复",
+  "required_outputs": [
+    "result.json",
+    "peer-review-resp_artifact.md"
+  ]
+}

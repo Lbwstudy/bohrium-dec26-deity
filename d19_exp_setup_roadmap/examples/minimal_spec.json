@@ -1,0 +1,8 @@
+{
+  "skill": "exp-setup-roadmap",
+  "title": "实验装置与技术路线图",
+  "required_outputs": [
+    "result.json",
+    "exp-setup-roadmap_artifact.md"
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "skill": "exp-safety-check",
+  "title": "实验安全合规检查",
+  "required_outputs": [
+    "result.json",
+    "exp-safety-check_artifact.md"
+  ]
+}

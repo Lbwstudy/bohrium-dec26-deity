@@ -1,0 +1,8 @@
+{
+  "skill": "grant-proposal",
+  "title": "基金申请书撰写",
+  "required_outputs": [
+    "result.json",
+    "grant-proposal_artifact.md"
+  ]
+}

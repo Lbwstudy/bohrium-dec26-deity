@@ -1,0 +1,8 @@
+{
+  "skill": "sci-figure-gen",
+  "title": "科研配图生成",
+  "required_outputs": [
+    "result.json",
+    "sci-figure-gen_artifact.md"
+  ]
+}

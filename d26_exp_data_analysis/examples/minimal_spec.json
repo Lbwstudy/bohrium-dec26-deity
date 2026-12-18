@@ -1,0 +1,8 @@
+{
+  "skill": "exp-data-analysis",
+  "title": "实验数据分析",
+  "required_outputs": [
+    "result.json",
+    "exp-data-analysis_artifact.md"
+  ]
+}

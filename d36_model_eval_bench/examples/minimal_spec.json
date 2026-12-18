@@ -1,0 +1,8 @@
+{
+  "skill": "model-eval-bench",
+  "title": "模型评测与基准对比",
+  "required_outputs": [
+    "result.json",
+    "model-eval-bench_artifact.md"
+  ]
+}

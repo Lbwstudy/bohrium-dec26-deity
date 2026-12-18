@@ -1,0 +1,8 @@
+{
+  "skill": "mat-prop-predict",
+  "title": "材料性质预测与筛选",
+  "required_outputs": [
+    "result.json",
+    "mat-prop-predict_artifact.md"
+  ]
+}

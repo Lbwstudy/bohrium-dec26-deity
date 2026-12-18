@@ -1,0 +1,8 @@
+{
+  "skill": "intro-related-work",
+  "title": "引言与相关工作写作",
+  "required_outputs": [
+    "result.json",
+    "intro-related-work_artifact.md"
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "skill": "chart-digitize",
+  "title": "科研图表数据提取",
+  "required_outputs": [
+    "result.json"
+  ]
+}

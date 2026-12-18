@@ -1,0 +1,8 @@
+{
+  "skill": "citation-bib-mgr",
+  "title": "参考文献与引用管理",
+  "required_outputs": [
+    "result.json",
+    "citation-bib-mgr_artifact.md"
+  ]
+}

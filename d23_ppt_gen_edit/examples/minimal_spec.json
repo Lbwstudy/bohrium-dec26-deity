@@ -1,0 +1,8 @@
+{
+  "skill": "ppt-gen-edit",
+  "title": "学术 PPT 生成与编辑",
+  "required_outputs": [
+    "result.json",
+    "ppt-gen-edit_artifact.md"
+  ]
+}

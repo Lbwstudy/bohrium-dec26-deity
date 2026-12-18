@@ -1,0 +1,8 @@
+{
+  "skill": "stat-power-sample",
+  "title": "统计检验与样本量计算",
+  "required_outputs": [
+    "result.json",
+    "stat-power-sample_artifact.md"
+  ]
+}

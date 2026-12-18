@@ -1,0 +1,8 @@
+{
+  "skill": "dataset-curation",
+  "title": "科研数据集清洗与构建",
+  "required_outputs": [
+    "result.json",
+    "dataset-curation_artifact.md"
+  ]
+}
