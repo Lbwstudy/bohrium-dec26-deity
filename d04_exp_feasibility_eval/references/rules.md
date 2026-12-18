@@ -1,17 +1,14 @@
-# 实验方案资源与风险可行性审查 Skill (`challenge-2e2c5820`) — Domain Rules & Reference Tables
+# 实验方案可行性审查 — Domain Rules (`challenge-2e2c5820`)
 
-## Core Grounding
-Audit versioned candidate plans against explicit prospective resource/price/booking contracts. NEVER treat 'omitted in plan' as 'satisfied' — unstated constraints MUST be marked `MISSING_INFO`.
+## 1. 4-State Resource Readiness
+| State | Meaning | Blocking? |
+|---|---|---|
+| `available` | On-hand & within calibration | No |
+| `outsourceable` | External core/vendor available | Conditional (lead time) |
+| `needs_procurement` | Must purchase before run | Conditional (budget + lead time) |
+| `unavailable` | Neither on-hand nor procurable | Yes (`FAIL`) |
 
-## Reference Matrix
-| Verdict | Meaning |
-|---|---|
-| `PASS` | Explicitly present and within bounds |
-| `FAIL` | Violates budget, time, or parameter bounds |
-| `MISSING_INFO` | Omitted or unstated in plan |
-
-## Pre-Submission Checklist
-- [ ] `case_id` in `/app/output/result.json` matches `/input/case.json`.
-- [ ] Every field in `output_contract` is present and non-placeholder.
-- [ ] All referenced output artifacts exist and are non-empty.
-- [ ] Uncertainty and missing/degraded sources are stated honestly.
+## 2. Ethics & Safety Routing
+- `human` / `personal_data` -> IRB / Ethics Committee approval required.
+- `animal` -> IACUC approval required.
+- `biohazard` / `hazardous_chemical` -> EHS / Biosafety level sign-off required.

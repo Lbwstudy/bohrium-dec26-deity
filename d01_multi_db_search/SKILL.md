@@ -1,32 +1,31 @@
 ---
 name: d01-multi-db-search
-description: 多数据库联合检索 (challenge-5c918ff0) — Harbor Skill with 3-phase intake, deterministic domain execution, and output_contract verification.
+description: Federated multi-database scientific literature search, Crossref/EuropePMC/PubMed/OpenAlex schema normalization, 2-stage explainable dedup with arbitration queue, priority merge, and field provenance.
 ---
 
 # 多数据库联合检索 (`challenge-5c918ff0`)
 
 ## Runtime Contract & Hard Guardrails
-1. **Inspect First**: Always read `/input/case.json`, `/input/task.md`, and `environment/resources.yaml` before acting; never assume file contents from labels.
-2. **Paths & Deliverables**: Scripts live under `/skills/weekly-skill/scripts/` and domain rules under `/skills/weekly-skill/references/rules.md`. Work in `/app/work/`; write final deliverables and `/app/output/result.json` (containing `case_id` and ALL `output_contract` fields).
-3. **Budget Discipline**: 64 model requests / 900s max — save an honest partial `/app/output/result.json` checkpoint before request 40 and refine iteratively.
-4. **Concrete Case Grounding**: Operate strictly on the provided finite local snapshots (Crossref, EuropePMC, PubMed, OpenAlex, publisher responses). NEVER claim live remote coverage, global recall, or fabricated records.
+1. **Inspect First**: Always read `/input/case.json`, `/input/task.md`, and `environment/resources.yaml` before acting.
+2. **Paths & Deliverables**: Scripts live under `/skills/weekly-skill/scripts/` and rules under `/skills/weekly-skill/references/`. Work in `/app/work/`; write `/app/output/coverage_matrix.json` and `/app/output/result.json` (containing `case_id` and ALL `output_contract` fields).
+3. **Budget Discipline**: 64 requests / 900s max — save an honest partial `/app/output/result.json` checkpoint before request 40.
+4. **Source-Bound Honesty**: Operate strictly on the provided finite local snapshots (9 actual scientific documents with Crossref/EuropePMC/publisher responses). NEVER claim live remote coverage, global recall, or fabricated records.
 
 ## 3-Phase Execution Playbook
 ### Phase 1: Intake
 ```bash
 python3 /skills/weekly-skill/scripts/intake.py --input-dir /input --out /app/work/intake_manifest.json
 ```
-Inspect `/app/work/intake_manifest.json` to confirm `case_id`, all `output_contract` required fields, and every input file's encoding/schema.
 
-### Phase 2: Domain Execution & Contract Completion
+### Phase 2: Cross-Source Normalization, Dedup & Provenance Merge
 ```bash
-python3 /skills/weekly-skill/scripts/federated_merge.py --input-dir /input --out /app/output/result.json
+python3 /skills/weekly-skill/scripts/federated_merge.py --input-dir /input --out-dir /app/output
 ```
-1. Map source-specific schemas (`doi`, `pmid`, `pmcid`, `title`, `authors`, `journal`, `year`, `doc_type`) preserving `null` vs `unknown`.
-2. Run two-stage deduplication: exact normalized ID (`doi`/`pmid`/`pmcid`) then fuzzy `(title, year, first_author)`.
-3. Resolve field conflicts deterministically (`crossref > pubmed > europepmc > openalex > publisher`) and record `field_provenance` (`source -> query -> raw_id -> field_source`).
-4. Flag single-source-only records, systematic missing fields, and unavailable/rate-limited sources in `degraded_sources`.
-**Important**: After running `federated_merge.py`, inspect `/app/output/result.json` against `/input/case.json`'s `output_contract` and enrich any case-specific narrative/evidence fields directly from `/input/` without fabricating data.
+Covers all 6 breakthrough directions:
+1. **Nested Schema Normalization**: Maps Crossref (`DOI`, `container-title`, `issued.date-parts`), EuropePMC (`doi`, `pmid`, `pmcid`, `journalTitle`, `pubYear`), PubMed, OpenAlex, and CSV/JSON into a unified schema (`null` vs `unknown`).
+2. **Two-Stage Explainable Dedup**: Exact normalized `doi`/`pmid`/`pmcid` match, then fuzzy `(title, year, first_author)` match (`SequenceMatcher >= 0.90`). Flags `needs_arbitration: true` when titles match but DOIs conflict!
+3. **Deterministic Priority Merge**: `crossref > pubmed > europepmc > openalex > publisher`, recording `field_provenance` and `alternate_values` for conflicts.
+4. **Coverage & Gap Matrix**: Computes single-source-only records, per-source field fill rates (`systematic_missing_fields`), and `degraded_sources` in `coverage_matrix.json`.
 
 ### Phase 3: Verification & Packaging
 ```bash
@@ -34,6 +33,5 @@ python3 /skills/weekly-skill/scripts/verify_and_package.py --case-json /input/ca
 ```
 
 ## Exception & Degradation Matrix
-- Source timeout/rate-limit/unavailable: log in `degraded_sources`, continue merging available sources.
-- Identifier conflict (same title, different DOI): set `needs_arbitration: true`.
-- Retracted/withdrawn paper: preserve `retracted: true` flag.
+- **Timeout / rate-limited / unavailable source**: Record in `degraded_sources` and continue merging available sources.
+- **Retracted record**: Preserve `retracted: true` flag.

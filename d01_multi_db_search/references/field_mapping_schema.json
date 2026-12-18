@@ -1,0 +1,22 @@
+{
+  "crossref": {
+    "doi": "DOI",
+    "title": "title[0]",
+    "journal": "container-title[0]",
+    "year": "issued.date-parts[0][0]"
+  },
+  "europepmc": {
+    "doi": "doi",
+    "pmid": "pmid",
+    "pmcid": "pmcid",
+    "journal": "journalTitle",
+    "year": "pubYear"
+  },
+  "priority": [
+    "crossref",
+    "pubmed",
+    "europepmc",
+    "openalex",
+    "publisher"
+  ]
+}
