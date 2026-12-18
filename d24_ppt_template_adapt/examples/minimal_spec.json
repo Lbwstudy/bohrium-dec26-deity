@@ -1,8 +1,0 @@
-{
-  "skill": "ppt-template-adapt",
-  "title": "学术 PPT 模板与格式适配",
-  "required_outputs": [
-    "result.json",
-    "ppt-template-adapt_artifact.md"
-  ]
-}

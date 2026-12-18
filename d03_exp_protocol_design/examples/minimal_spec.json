@@ -1,17 +1,3 @@
 {
-  "case_id": "demo-d03",
-  "budget_limit": 5000,
-  "max_hours": 48,
-  "candidate_plans": [
-    {
-      "version": "v1",
-      "estimated_hours": 24,
-      "cost_items": [
-        {
-          "name": "reagent",
-          "cost": 1200
-        }
-      ]
-    }
-  ]
+  "skill": "d03_exp_protocol_design"
 }

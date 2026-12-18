@@ -1,8 +1,0 @@
-{
-  "skill": "patent-drafting",
-  "title": "专利交底书撰写",
-  "required_outputs": [
-    "result.json",
-    "patent-drafting_artifact.md"
-  ]
-}

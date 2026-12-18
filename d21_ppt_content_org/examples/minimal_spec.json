@@ -1,8 +1,0 @@
-{
-  "skill": "ppt-content-org",
-  "title": "学术汇报内容组织",
-  "required_outputs": [
-    "result.json",
-    "ppt-content-org_artifact.md"
-  ]
-}

@@ -1,35 +1,33 @@
 ---
-name: d06-formula-math-reasoning
-description: Extract LaTeX equations, check symbol/brace integrity, and safely verify numeric substitutions via AST.
+name: formula-math-reasoning
+description: Parse scientific equations, inventory symbols, audit dimensional homogeneity, and run safe AST numerical/singularity checks for challenge-7c37626c.
 ---
 
-# 论文公式解析、推导与复算 Skill (`challenge-7c37626c`)
+# 公式解析与数学推理 (`formula-math-reasoning`)
 
-## Runtime Contract & Hard Guardrails
-1. **Inspect First**: Always read `/input/case.json`, `/input/task.md`, and `environment/resources.yaml` before acting.
-2. **Paths & Deliverables**: Scripts live under `/skills/weekly-skill/scripts/` and domain rules under `/skills/weekly-skill/references/rules.md`. Work in `/app/work/`; write final deliverables and `/app/output/result.json` (containing `case_id` and ALL `output_contract` fields).
-3. **Budget Discipline**: 64 requests / 900s max — save an honest partial `/app/output/result.json` checkpoint before request 40.
-4. **Concrete Grounding**: Restore LaTeX symbols, subscripts, Greek letters, and units faithfully; verify numeric substitutions via safe AST evaluation without eval().
+## When to Use
+Use this skill for **parsing, explaining, and checking equations in papers** (`challenge-7c37626c`).
 
-## 3-Phase Execution Playbook
-### Phase 1: Intake
-```bash
-python3 /skills/weekly-skill/scripts/intake.py --input-dir /input --out /app/work/intake_manifest.json
-```
+## 3-Phase CLI Workflow
+1. **Intake**: `python3 scripts/intake.py --input-dir /input --out /app/work/intake_manifest.json`
+2. **Execute**: `python3 scripts/parse_verify_math.py --input-dir /input --out-dir /app/output`
+3. **Verify**: `python3 scripts/verify_and_package.py --case-json /input/case.json --result-json /app/output/result.json --out-report /app/work/verify_report.json`
 
-### Phase 2: Domain Execution & Contract Completion
-```bash
-python3 /skills/weekly-skill/scripts/parse_verify_math.py --input-dir /input --out /app/output/result.json
-```
-1. Extract all inline/block LaTeX equations and check brace balance.
-2. Build variable/unit inventory anchored to source text.
-3. Run safe AST arithmetic substitutions and check tolerance.
+## Output Contract Mapping
+- `equations`: Per-equation symbol list, dimensional audit, and AST numerical residual check.
+- `symbol_table`: Deduplicated symbol inventory.
+- `uncertainties`: Explicit list of undefined symbols, dimensional mismatches, and domain/singularity errors.
 
-### Phase 3: Verification & Packaging
-```bash
-python3 /skills/weekly-skill/scripts/verify_and_package.py --case-json /input/case.json --result-json /app/output/result.json --out-report /app/work/verify_report.json
-```
+## Guardrails
+- Never invent definitions for undefined symbols.
+- Catch division-by-zero and domain errors (`log <= 0`, `sqrt < 0`) cleanly.
+## Execution & Verification Rules
+- Always run `scripts/intake.py` first to inspect `/input/case.json` and all tabular/JSON/SQLite inputs.
+- Preserve `case_id` and every required `output_contract` field in `/app/output/result.json`.
+- Never fabricate missing experimental values, citations, or statistical significance.
+- Run `scripts/verify_and_package.py` after execution to confirm schema, non-empty artifacts, and zero secrets.
 
-## Exception & Degradation Matrix
-- Unbalanced braces or truncated formula: flag `braces_balanced: false`.
-- Missing variable value or division by zero: report error honestly without guessing.
+## Edge-Case Handling
+- **Missing or empty inputs**: Report explicit `limitations` or `missing_specs` without crashing.
+- **Out-of-range / unrecognized units**: Route to quarantine / `needs_human_review.csv` instead of silent coercion.
+- **Non-normal / unequal variance**: Automatically fall back to non-parametric tests (Spearman, Mann-Whitney U, Kruskal-Wallis).

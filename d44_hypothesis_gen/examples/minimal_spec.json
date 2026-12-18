@@ -1,7 +1,0 @@
-{
-  "skill": "hypothesis-gen",
-  "title": "科学假设生成与评估",
-  "required_outputs": [
-    "result.json"
-  ]
-}

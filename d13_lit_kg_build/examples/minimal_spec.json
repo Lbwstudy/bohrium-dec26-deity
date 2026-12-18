@@ -1,8 +1,0 @@
-{
-  "skill": "lit-kg-build",
-  "title": "文献知识图谱构建",
-  "required_outputs": [
-    "result.json",
-    "lit-kg-build_artifact.md"
-  ]
-}

@@ -1,0 +1,27 @@
+{
+  "mg/l": {
+    "factor": 1.0,
+    "target": "mg/L",
+    "rule_id": "U_MGL"
+  },
+  "g/l": {
+    "factor": 1000.0,
+    "target": "mg/L",
+    "rule_id": "U_GL"
+  },
+  "ug/l": {
+    "factor": 0.001,
+    "target": "mg/L",
+    "rule_id": "U_UGL"
+  },
+  "kpa": {
+    "factor": 1.0,
+    "target": "kPa",
+    "rule_id": "U_KPA"
+  },
+  "mpa": {
+    "factor": 1000.0,
+    "target": "kPa",
+    "rule_id": "U_MPA"
+  }
+}

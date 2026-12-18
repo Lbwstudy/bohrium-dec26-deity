@@ -1,34 +1,30 @@
 ---
-name: d07-paper-repro-verify
-description: Execute candidate numerical methods in isolated subprocesses, record runtime env, and verify metrics against pre-specified tolerances.
+name: paper-repro-verify
+description: Run deterministic numerical verification, empirical grid-refinement convergence order p, and ODE Euler/RK4 residual checks for challenge-da62e8d4.
 ---
 
-# 论文数值方法的运行与验算 (`challenge-da62e8d4`)
+# 论文数值方法运行与验算 (`paper-repro-verify`)
 
-## Runtime Contract & Hard Guardrails
-1. **Inspect First**: Always read `/input/case.json`, `/input/task.md`, and `environment/resources.yaml` before acting.
-2. **Paths & Deliverables**: Scripts live under `/skills/weekly-skill/scripts/` and domain rules under `/skills/weekly-skill/references/rules.md`. Work in `/app/work/`; write final deliverables and `/app/output/result.json` (containing `case_id` and ALL `output_contract` fields).
-3. **Budget Discipline**: 64 requests / 900s max — save an honest partial `/app/output/result.json` checkpoint before request 40.
-4. **Concrete Grounding**: Run the provided candidate numerical methods, verify against original sources and pre-specified tolerances; note missing original data/repos honestly.
+## When to Use
+Use this skill for **running and validating numerical methods from research papers** (`challenge-da62e8d4`).
 
-## 3-Phase Execution Playbook
-### Phase 1: Intake
-```bash
-python3 /skills/weekly-skill/scripts/intake.py --input-dir /input --out /app/work/intake_manifest.json
-```
+## 3-Phase CLI Workflow
+1. **Intake**: `python3 scripts/intake.py --input-dir /input --out /app/work/intake_manifest.json`
+2. **Execute**: `python3 scripts/repro_verify.py --input-dir /input --out-dir /app/output`
+3. **Verify**: `python3 scripts/verify_and_package.py --case-json /input/case.json --result-json /app/output/result.json --out-report /app/work/verify_report.json`
 
-### Phase 2: Domain Execution & Contract Completion
-```bash
-python3 /skills/weekly-skill/scripts/repro_verify.py --input-dir /input --out /app/output/result.json
-```
-1. Locate candidate `.py` scripts and target metrics/tolerances.
-2. Execute each script in an isolated subprocess with timeout.
-3. Compare observed metrics vs target within tolerance and attribute discrepancies.
+## Output Contract Mapping
+- `convergence_orders`: Pairwise empirical order $p = \log(e_1/e_2)/\log(h_1/h_2)$.
+- `mean_observed_order`: Average observed convergence order.
+- `ode_verification`: Exact vs Euler vs RK4 comparison when ODE test spec is provided.
+- `missing_specs`: Honest reporting of missing ICs/BCs/hyperparameters.
+## Execution & Verification Rules
+- Always run `scripts/intake.py` first to inspect `/input/case.json` and all tabular/JSON/SQLite inputs.
+- Preserve `case_id` and every required `output_contract` field in `/app/output/result.json`.
+- Never fabricate missing experimental values, citations, or statistical significance.
+- Run `scripts/verify_and_package.py` after execution to confirm schema, non-empty artifacts, and zero secrets.
 
-### Phase 3: Verification & Packaging
-```bash
-python3 /skills/weekly-skill/scripts/verify_and_package.py --case-json /input/case.json --result-json /app/output/result.json --out-report /app/work/verify_report.json
-```
-
-## Exception & Degradation Matrix
-- Missing script or non-zero exit code: record `status: missing_script` or `returncode != 0` without fabricating metrics.
+## Edge-Case Handling
+- **Missing or empty inputs**: Report explicit `limitations` or `missing_specs` without crashing.
+- **Out-of-range / unrecognized units**: Route to quarantine / `needs_human_review.csv` instead of silent coercion.
+- **Non-normal / unequal variance**: Automatically fall back to non-parametric tests (Spearman, Mann-Whitney U, Kruskal-Wallis).

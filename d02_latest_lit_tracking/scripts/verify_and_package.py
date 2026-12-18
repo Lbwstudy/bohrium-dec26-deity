@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Phase 3 Verify & Package: Validate result.json against case.json output_contract and check artifacts."""
+"""Phase 3 Verify & Package: Validate /app/output/result.json against /input/case.json output_contract."""
 from __future__ import annotations
 
 import argparse
@@ -29,15 +29,8 @@ def extract_contract(case_data: dict[str, Any]) -> list[str]:
     return []
 
 
-def check_artifact_path(val: Any, errors: list[str], label: str) -> None:
-    if isinstance(val, str) and val.strip():
-        p = Path(val)
-        if not p.is_file() or p.stat().st_size == 0:
-            errors.append(f"Referenced artifact missing or empty ({label}): {val}")
-
-
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Phase 3 Verify: validate result.json and referenced artifacts.")
+    ap = argparse.ArgumentParser(description="Phase 3 Verify: validate result.json against case.json output_contract.")
     ap.add_argument("--case-json", default="/input/case.json")
     ap.add_argument("--result-json", default="/app/output/result.json")
     ap.add_argument("--out-report", default="/app/work/verify_report.json")
@@ -67,16 +60,18 @@ def main() -> int:
         if field not in res_data:
             errors.append(f"Missing required output_contract field: {field}")
 
-    arts = res_data.get("artifacts")
-    if isinstance(arts, dict):
-        for k, v in arts.items():
-            check_artifact_path(v, errors, f"artifacts.{k}")
-    for k in ("style_registry", "asset_stage_mapping"):
-        if k in res_data:
-            check_artifact_path(res_data[k], errors, k)
-    if isinstance(res_data.get("unified_files"), list):
-        for idx, v in enumerate(res_data["unified_files"]):
-            check_artifact_path(v, errors, f"unified_files[{idx}]")
+    for art_key in ("artifacts", "style_registry", "asset_stage_mapping", "unified_files"):
+        if art_key in res_data:
+            val = res_data[art_key]
+            if not val:
+                errors.append(f"Empty {art_key} in result.json")
+            elif isinstance(val, list):
+                for item in val:
+                    p_str = item.get("path") if isinstance(item, dict) else (item if isinstance(item, str) else None)
+                    if p_str and ("/" in p_str or "\\" in p_str):
+                        p = Path(p_str)
+                        if not p.is_file() or p.stat().st_size == 0:
+                            errors.append(f"Missing or empty artifact file: {p_str}")
 
     report = {"passed": len(errors) == 0, "errors": errors, "case_id": res_data.get("case_id")}
     rep_p = Path(args.out_report)

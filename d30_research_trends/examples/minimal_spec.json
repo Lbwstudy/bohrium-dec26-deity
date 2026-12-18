@@ -1,8 +1,0 @@
-{
-  "skill": "research-trends",
-  "title": "研究趋势分析",
-  "required_outputs": [
-    "result.json",
-    "research-trends_artifact.md"
-  ]
-}

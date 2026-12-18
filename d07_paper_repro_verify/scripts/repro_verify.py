@@ -1,59 +1,98 @@
 #!/usr/bin/env python3
-"""Phase 2 Core: Execute candidate numerical methods and compare metrics against pre-specified tolerance."""
-from __future__ import annotations
-
+"""Numerical Method Execution & Grid Convergence Verification (challenge-da62e8d4)."""
 import argparse
 import json
-import subprocess
-import sys
+import math
 from pathlib import Path
 from typing import Any
 
 
+def compute_convergence_orders(grid_rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    rows = sorted(grid_rows, key=lambda r: float(r["h"]), reverse=True)
+    orders: list[dict[str, Any]] = []
+    for i in range(1, len(rows)):
+        h1, e1 = float(rows[i - 1]["h"]), float(rows[i - 1]["error"])
+        h2, e2 = float(rows[i]["h"]), float(rows[i]["error"])
+        if h1 > 0 and h2 > 0 and e1 > 0 and e2 > 0 and h1 != h2:
+            p = math.log(e1 / e2) / math.log(h1 / h2)
+            orders.append({"h_coarse": h1, "h_fine": h2, "observed_order": round(p, 4)})
+    return orders
+
+
+def run_ode_euler_vs_rk4(y0: float, lam: float, t_end: float, n_steps: int) -> dict[str, Any]:
+    dt = t_end / n_steps
+    exact = y0 * math.exp(lam * t_end)
+    ye = y0
+    yr = y0
+    for _ in range(n_steps):
+        ye = ye + dt * (lam * ye)
+        k1 = lam * yr
+        k2 = lam * (yr + 0.5 * dt * k1)
+        k3 = lam * (yr + 0.5 * dt * k2)
+        k4 = lam * (yr + dt * k3)
+        yr = yr + (dt / 6.0) * (k1 + 2 * k2 + 2 * k3 + k4)
+    return {
+        "dt": dt,
+        "exact": exact,
+        "euler": ye,
+        "euler_abs_err": abs(ye - exact),
+        "rk4": yr,
+        "rk4_abs_err": abs(yr - exact),
+    }
+
+
+def run_repro(case_data: dict[str, Any], in_dir: Path) -> dict[str, Any]:
+    grid_rows = case_data.get("grid_refinement") or []
+    if not grid_rows and (in_dir / "grid_refinement.json").is_file():
+        grid_rows = json.loads((in_dir / "grid_refinement.json").read_text(encoding="utf-8"))
+
+    orders = compute_convergence_orders(grid_rows) if grid_rows else []
+    mean_order = round(sum(o["observed_order"] for o in orders) / len(orders), 4) if orders else None
+
+    targets = case_data.get("reported_targets") or {}
+    ode_spec = case_data.get("ode_test")
+    ode_res = None
+    if isinstance(ode_spec, dict):
+        ode_res = run_ode_euler_vs_rk4(
+            float(ode_spec.get("y0", 1.0)),
+            float(ode_spec.get("lambda", -1.0)),
+            float(ode_spec.get("t_end", 1.0)),
+            int(ode_spec.get("n_steps", 20)),
+        )
+
+    missing_specs = []
+    if not grid_rows and not ode_spec:
+        missing_specs.append("no_grid_refinement_or_ode_spec_provided")
+
+    return {
+        "case_id": case_data.get("case_id", "d07-case"),
+        "status": "completed",
+        "convergence_orders": orders,
+        "mean_observed_order": mean_order,
+        "ode_verification": ode_res,
+        "target_comparison": targets,
+        "missing_specs": missing_specs,
+    }
+
+
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Run candidate numerical scripts and verify metrics within tolerance.")
+    ap = argparse.ArgumentParser(description="Numerical Method Verification")
     ap.add_argument("--input-dir", default="/input")
-    ap.add_argument("--out", default="/app/output/result.json")
+    ap.add_argument("--case-json", default=None)
+    ap.add_argument("--out", default=None)
+    ap.add_argument("--out-dir", default="/app/output")
     args = ap.parse_args()
 
     in_dir = Path(args.input_dir)
-    case_data = json.loads((in_dir / "case.json").read_text(encoding="utf-8")) if (in_dir / "case.json").is_file() else {}
-    methods = case_data.get("candidate_methods", [])
-    if not methods:
-        methods = [{"name": p.name, "script": p.name} for p in sorted(in_dir.glob("*.py"))]
+    case_path = Path(args.case_json) if args.case_json else in_dir / "case.json"
+    case_data = json.loads(case_path.read_text(encoding="utf-8")) if case_path.is_file() else {}
+    out_dir = Path(args.out).parent if args.out else Path(args.out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
 
-    runs = []
-    for m in methods:
-        if not isinstance(m, dict):
-            continue
-        sp = in_dir / str(m.get("script", ""))
-        if not sp.is_file():
-            runs.append({"name": m.get("name"), "status": "missing_script", "within_tolerance": False})
-            continue
-        r = subprocess.run([sys.executable, "-B", str(sp)], capture_output=True, text=True, timeout=20)
-        obs = None
-        try:
-            obs = json.loads(r.stdout.strip().splitlines()[-1]) if r.stdout.strip() else None
-        except Exception:
-            obs = r.stdout.strip()
-        target = m.get("target")
-        tol = float(m.get("tolerance", 1e-3))
-        within = False
-        if isinstance(obs, dict) and "value" in obs and target is not None:
-            within = abs(float(obs["value"]) - float(target)) <= tol
-        runs.append({"name": m.get("name", sp.name), "returncode": r.returncode, "observed": obs, "target": target, "tolerance": tol, "within_tolerance": within})
-
-    result = {
-        "case_id": case_data.get("case_id", "unknown"),
-        "status": "completed",
-        "python_version": sys.version.split()[0],
-        "method_runs": runs,
-        "uncertainty": ["Synthetic candidate numerical methods only; missing original author repos noted."],
-    }
-    out_p = Path(args.out)
-    out_p.parent.mkdir(parents=True, exist_ok=True)
-    out_p.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(json.dumps({"ok": True, "runs": len(runs)}, ensure_ascii=False))
+    res = run_repro(case_data, in_dir)
+    out_file = Path(args.out) if args.out else out_dir / "result.json"
+    out_file.write_text(json.dumps(res, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(json.dumps({"status": "ok", "out": str(out_file), "mean_order": res["mean_observed_order"]}, ensure_ascii=False))
     return 0
 
 

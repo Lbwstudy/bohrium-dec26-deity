@@ -1,8 +1,0 @@
-{
-  "skill": "lit-summary-notes",
-  "title": "文献总结与结构化笔记",
-  "required_outputs": [
-    "result.json",
-    "lit-summary-notes_artifact.md"
-  ]
-}

@@ -1,8 +1,0 @@
-{
-  "skill": "res-plan-gen",
-  "title": "研究计划生成",
-  "required_outputs": [
-    "result.json",
-    "res-plan-gen_artifact.md"
-  ]
-}

@@ -1,90 +1,130 @@
 #!/usr/bin/env python3
-"""Phase 2 Core: LaTeX equation extraction, brace balance, and safe AST arithmetic verification."""
-from __future__ import annotations
-
-import argparse
+"""Equation Parsing, Dimensional Audit & Numerical Verification (challenge-7c37626c)."""
 import ast
+import argparse
 import json
-import operator
+import math
 import re
 from pathlib import Path
 from typing import Any
 
-OPS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv, ast.Pow: operator.pow, ast.USub: operator.neg}
+SAFE_FUNCS = {
+    "sin": math.sin, "cos": math.cos, "tan": math.tan, "exp": math.exp,
+    "log": math.log, "log10": math.log10, "sqrt": math.sqrt, "abs": abs,
+    "pi": math.pi, "e": math.e,
+}
 
 
-def safe_eval(expr: str, env: dict[str, float]) -> float:
-    node = ast.parse(expr, mode="eval").body
-    def _eval(n: ast.AST) -> float:
-        if isinstance(n, ast.Constant) and isinstance(n.value, (int, float)):
-            return float(n.value)
-        if isinstance(n, ast.Name) and n.id in env:
-            return float(env[n.id])
-        if isinstance(n, ast.BinOp) and type(n.op) in OPS:
-            return OPS[type(n.op)](_eval(n.left), _eval(n.right))
-        if isinstance(n, ast.UnaryOp) and type(n.op) in OPS:
-            return OPS[type(n.op)](_eval(n.operand))
-        raise ValueError(f"Unsupported AST node: {type(n).__name__}")
-    return _eval(node)
+def safe_eval(expr: str, env: dict[str, float]) -> tuple[float | None, str | None]:
+    expr_py = expr.replace("^", "**")
+    try:
+        node = ast.parse(expr_py, mode="eval")
+        for sub in ast.walk(node):
+            if isinstance(sub, (ast.Import, ast.ImportFrom, ast.Attribute, ast.Subscript)):
+                return None, "disallowed_ast_node"
+        code = compile(node, "<expr>", "eval")
+        val = eval(code, {"__builtins__": {}}, {**SAFE_FUNCS, **env})
+        return float(val), None
+    except ZeroDivisionError:
+        return None, "division_by_zero"
+    except ValueError as exc:
+        return None, f"domain_error:{exc}"
+    except Exception as exc:
+        return None, f"eval_error:{exc}"
 
 
-def braces_balanced(s: str) -> bool:
-    bal = 0
-    for ch in s:
-        if ch == "{":
-            bal += 1
-        elif ch == "}":
-            bal -= 1
-            if bal < 0:
-                return False
-    return bal == 0
+def extract_symbols(expr: str) -> list[str]:
+    tokens = re.findall(r"\b[A-Za-z_][A-Za-z0-9_]*\b", expr)
+    return sorted({t for t in tokens if t not in SAFE_FUNCS})
+
+
+def audit_equation(eq: dict[str, Any]) -> dict[str, Any]:
+    eid = eq.get("id") or "eq"
+    lhs = str(eq.get("lhs", "")).strip()
+    rhs = str(eq.get("rhs", "")).strip()
+    dims = eq.get("dimensions") or {}
+    test_vals = eq.get("test_values") or {}
+
+    syms = sorted(set(extract_symbols(lhs) + extract_symbols(rhs)))
+    undefined_syms = [s for s in syms if test_vals and s not in test_vals]
+
+    dim_ok = None
+    dim_note = "no_dimensions_declared"
+    if dims and "lhs" in dims and "rhs" in dims:
+        dim_ok = (dims["lhs"] == dims["rhs"])
+        dim_note = "homogeneous" if dim_ok else f"mismatch:{dims['lhs']} != {dims['rhs']}"
+
+    num_check: dict[str, Any] = {"evaluated": False}
+    if test_vals and lhs and rhs:
+        lv, le = safe_eval(lhs, test_vals)
+        rv, re_err = safe_eval(rhs, test_vals)
+        if le or re_err:
+            num_check = {"evaluated": False, "lhs_error": le, "rhs_error": re_err}
+        else:
+            diff = abs(lv - rv) if (lv is not None and rv is not None) else None
+            num_check = {
+                "evaluated": True,
+                "lhs_val": lv,
+                "rhs_val": rv,
+                "abs_residual": diff,
+                "passed": diff is not None and diff <= float(eq.get("tol", 1e-6)),
+            }
+
+    return {
+        "id": eid,
+        "lhs": lhs,
+        "rhs": rhs,
+        "symbols": syms,
+        "undefined_symbols": undefined_syms,
+        "dimensional_audit": {"passed": dim_ok, "note": dim_note},
+        "numerical_check": num_check,
+    }
+
+
+def run_math_audit(case_data: dict[str, Any], in_dir: Path) -> dict[str, Any]:
+    eqs = case_data.get("equations") or []
+    if not eqs and (in_dir / "equations.json").is_file():
+        eqs = json.loads((in_dir / "equations.json").read_text(encoding="utf-8"))
+
+    audited = [audit_equation(e) for e in eqs]
+    all_syms = sorted({s for a in audited for s in a["symbols"]})
+    uncertainties = []
+    for a in audited:
+        if a["undefined_symbols"]:
+            uncertainties.append(f"{a['id']}: undefined_symbols={a['undefined_symbols']}")
+        if a["dimensional_audit"]["passed"] is False:
+            uncertainties.append(f"{a['id']}: {a['dimensional_audit']['note']}")
+        nc = a["numerical_check"]
+        if nc.get("lhs_error") or nc.get("rhs_error"):
+            uncertainties.append(f"{a['id']}: singularity_or_domain_error")
+
+    return {
+        "case_id": case_data.get("case_id", "d06-case"),
+        "status": "completed",
+        "equations": audited,
+        "symbol_table": all_syms,
+        "uncertainties": uncertainties,
+    }
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Parse LaTeX equations and verify arithmetic substitutions safely.")
+    ap = argparse.ArgumentParser(description="Equation Parsing & Verification")
     ap.add_argument("--input-dir", default="/input")
-    ap.add_argument("--out", default="/app/output/result.json")
+    ap.add_argument("--case-json", default=None)
+    ap.add_argument("--out", default=None)
+    ap.add_argument("--out-dir", default="/app/output")
     args = ap.parse_args()
 
     in_dir = Path(args.input_dir)
-    case_data = json.loads((in_dir / "case.json").read_text(encoding="utf-8")) if (in_dir / "case.json").is_file() else {}
-    text = case_data.get("text", "")
-    for p in sorted(in_dir.glob("*.md")) + sorted(in_dir.glob("*.tex")) + sorted(in_dir.glob("*.txt")):
-        if p.name != "task.md":
-            text += "\n" + p.read_text(encoding="utf-8", errors="replace")
+    case_path = Path(args.case_json) if args.case_json else in_dir / "case.json"
+    case_data = json.loads(case_path.read_text(encoding="utf-8")) if case_path.is_file() else {}
+    out_dir = Path(args.out).parent if args.out else Path(args.out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
 
-    eqs = re.findall(r"\$\$(.+?)\$\$|\$(.+?)\$", text, flags=re.S)
-    parsed_eqs = []
-    for idx, (blk, inl) in enumerate(eqs):
-        raw = (blk or inl).strip()
-        parsed_eqs.append({"id": f"eq-{idx+1}", "latex": raw, "braces_balanced": braces_balanced(raw)})
-
-    subs_results = []
-    for s in case_data.get("substitutions", []):
-        if not isinstance(s, dict):
-            continue
-        expr = str(s.get("expr", ""))
-        vars_map = {str(k): float(v) for k, v in (s.get("vars") or {}).items()}
-        try:
-            val = round(safe_eval(expr, vars_map), 6)
-            expected = s.get("expected")
-            tol = float(s.get("tolerance", 1e-4))
-            ok = True if expected is None else abs(val - float(expected)) <= tol
-            subs_results.append({"expr": expr, "computed": val, "expected": expected, "within_tolerance": ok})
-        except Exception as e:
-            subs_results.append({"expr": expr, "error": str(e), "within_tolerance": False})
-
-    result = {
-        "case_id": case_data.get("case_id", "unknown"),
-        "status": "completed",
-        "equations": parsed_eqs,
-        "substitutions": subs_results,
-        "uncertainty": ["Only provided text and explicit AST substitutions evaluated."],
-    }
-    out_p = Path(args.out)
-    out_p.parent.mkdir(parents=True, exist_ok=True)
-    out_p.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(json.dumps({"ok": True, "equations": len(parsed_eqs), "substitutions": len(subs_results)}, ensure_ascii=False))
+    res = run_math_audit(case_data, in_dir)
+    out_file = Path(args.out) if args.out else out_dir / "result.json"
+    out_file.write_text(json.dumps(res, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(json.dumps({"status": "ok", "out": str(out_file), "equations": len(res["equations"])}, ensure_ascii=False))
     return 0
 
 

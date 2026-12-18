@@ -60,6 +60,19 @@ def main() -> int:
         if field not in res_data:
             errors.append(f"Missing required output_contract field: {field}")
 
+    for art_key in ("artifacts", "style_registry", "asset_stage_mapping", "unified_files"):
+        if art_key in res_data:
+            val = res_data[art_key]
+            if not val:
+                errors.append(f"Empty {art_key} in result.json")
+            elif isinstance(val, list):
+                for item in val:
+                    p_str = item.get("path") if isinstance(item, dict) else (item if isinstance(item, str) else None)
+                    if p_str and ("/" in p_str or "\\" in p_str):
+                        p = Path(p_str)
+                        if not p.is_file() or p.stat().st_size == 0:
+                            errors.append(f"Missing or empty artifact file: {p_str}")
+
     report = {"passed": len(errors) == 0, "errors": errors, "case_id": res_data.get("case_id")}
     rep_p = Path(args.out_report)
     rep_p.parent.mkdir(parents=True, exist_ok=True)

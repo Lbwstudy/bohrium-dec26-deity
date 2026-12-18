@@ -1,38 +1,39 @@
 ---
-name: d02-latest-lit-tracking
-description: 最新文献发现与追踪 (challenge-1e85736f) — Harbor Skill with 3-phase intake, deterministic domain execution, and output_contract verification.
+name: latest-lit-tracking
+description: Incremental literature discovery, snapshot diffing, DOI/arXiv/title deduplication, preprint-to-published version-chain tracking, and retraction/erratum alerting for challenge-1e85736f.
 ---
 
-# 最新文献发现与追踪 (`challenge-1e85736f`)
+# 最新文献发现与追踪 (`latest-lit-tracking`)
 
-## Runtime Contract & Hard Guardrails
-1. **Inspect First**: Always read `/input/case.json`, `/input/task.md`, and `environment/resources.yaml` before acting; never assume file contents from labels.
-2. **Paths & Deliverables**: Scripts live under `/skills/weekly-skill/scripts/` and domain rules under `/skills/weekly-skill/references/rules.md`. Work in `/app/work/`; write final deliverables and `/app/output/result.json` (containing `case_id` and ALL `output_contract` fields).
-3. **Budget Discipline**: 64 model requests / 900s max — save an honest partial `/app/output/result.json` checkpoint before request 40 and refine iteratively.
-4. **Concrete Case Grounding**: Use strictly the provided incremental snapshots and time-window metadata. NEVER claim live global novelty or fabricate unverified publications.
+## When to Use
+Use this skill for **incremental literature tracking** (`challenge-1e85736f`): comparing a current snapshot against a previous watermark snapshot within an explicit UTC time window, suppressing duplicates, tracking preprint-to-published transitions, backfilling delayed-indexed papers, and flagging retractions/errata.
 
-## 3-Phase Execution Playbook
-### Phase 1: Intake
-```bash
-python3 /skills/weekly-skill/scripts/intake.py --input-dir /input --out /app/work/intake_manifest.json
-```
-Inspect `/app/work/intake_manifest.json` to confirm `case_id`, all `output_contract` required fields, and every input file's encoding/schema.
+## Official Concrete Case Guardrails
+- **Source-bound**: Operate strictly on organizer-local incremental import states and provided Crossref/EuropePMC/publisher snapshots.
+- **No live remote crawling**: Do not claim live web/API coverage or global novelty/latest-publication completeness.
+- **No fabrication**: Never invent DOIs, authors, full-text claims, or citation counts not present in the input snapshots.
 
-### Phase 2: Domain Execution & Contract Completion
-```bash
-python3 /skills/weekly-skill/scripts/track_incremental.py --input-dir /input --out /app/output/result.json
-```
-1. Compare `prior_snapshot` vs `current_records` over `[window_start, window_end]` plus delayed-ingestion lookback.
-2. Link arXiv/bioRxiv/medRxiv preprints to published journal DOIs (`updated_versions`) instead of emitting duplicate alerts.
-3. Maintain idempotent dedup keys across repeated runs and separate `retracted_or_corrected` items.
-**Important**: After running `track_incremental.py`, inspect `/app/output/result.json` against `/input/case.json`'s `output_contract` and enrich any case-specific narrative/evidence fields directly from `/input/` without fabricating data.
+## 3-Phase CLI Workflow
+1. **Intake**:
+   `python3 scripts/intake.py --input-dir /input --out /app/work/intake_manifest.json`
+2. **Execute**:
+   `python3 scripts/track_incremental.py --input-dir /input --out-dir /app/output`
+3. **Verify**:
+   `python3 scripts/verify_and_package.py --case-json /input/case.json --result-json /app/output/result.json --out-report /app/work/verify_report.json`
 
-### Phase 3: Verification & Packaging
-```bash
-python3 /skills/weekly-skill/scripts/verify_and_package.py --case-json /input/case.json --result-json /app/output/result.json --out-report /app/work/verify_report.json
-```
+## Output Contract Mapping
+`result.json` always preserves `case_id`, `status`, and all `output_contract` fields, plus:
+- `new_items`: Newly discovered records absent from `previous_snapshot` with `dedup_key` and `delayed_backfill` flag.
+- `updated_items`: Existing records with `version_stage` or `version` transitions (e.g. `preprint` -> `published`).
+- `suppressed_duplicates`: Intra-snapshot and cross-snapshot duplicates suppressed deterministically.
+- `retractions_or_corrections`: Records marked `retracted`, `erratum`, or `corrigendum`.
+- `window_audit`: Deterministic `idempotent_replay_hash` and snapshot counts.
+- `limitations`: Explicit source-bound scope statement.
 
-## Exception & Degradation Matrix
-- Empty window: return `status: completed_empty_window` with `new_items: []`.
-- Missing publication date or timezone skew: flag in `uncertainty`.
-- Duplicate in current window: log in `suppressed_duplicates`.
+## Edge-Case Matrix
+| Edge Case | Handling |
+|-|-|
+| Preprint + Published in same/adjacent window | Canonical `doi` / `arxiv_id` / normalized `title+year` key links or promotes stage |
+| Delayed indexing (`published_date < window.start <= indexed_date`) | Captured in `new_items` and `delayed_backfill` without duplicate alerts |
+| Empty window / identical snapshots | `new_items=[]`, `idempotent_replay_hash` unchanged |
+| Retraction / Erratum | Surfaced in `retractions_or_corrections` even if previously seen |

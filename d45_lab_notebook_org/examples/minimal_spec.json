@@ -1,7 +1,0 @@
-{
-  "skill": "lab-notebook-org",
-  "title": "电子实验记录整理",
-  "required_outputs": [
-    "result.json"
-  ]
-}

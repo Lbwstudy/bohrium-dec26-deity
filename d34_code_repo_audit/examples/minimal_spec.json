@@ -1,8 +1,0 @@
-{
-  "skill": "code-repo-audit",
-  "title": "科研代码库审计",
-  "required_outputs": [
-    "result.json",
-    "code-repo-audit_artifact.md"
-  ]
-}

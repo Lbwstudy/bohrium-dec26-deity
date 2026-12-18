@@ -1,8 +1,0 @@
-{
-  "skill": "latex-write-compile",
-  "title": "LaTeX 写作与编译",
-  "required_outputs": [
-    "result.json",
-    "latex-write-compile_artifact.md"
-  ]
-}

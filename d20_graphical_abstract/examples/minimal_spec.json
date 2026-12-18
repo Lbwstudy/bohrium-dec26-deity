@@ -1,8 +1,0 @@
-{
-  "skill": "graphical-abstract",
-  "title": "Graphical Abstract（图形摘要）",
-  "required_outputs": [
-    "result.json",
-    "graphical-abstract_artifact.md"
-  ]
-}

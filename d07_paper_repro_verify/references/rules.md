@@ -1,2 +1,3 @@
-# Reproducibility Rules
-1. Record `python_version`, `returncode`, `observed`, `target`, and `within_tolerance`.
+# d07_paper_repro_verify Rules
+
+- Follow official spec strictly.

@@ -1,8 +1,0 @@
-{
-  "skill": "nanopub-gen",
-  "title": "Nanopublication",
-  "required_outputs": [
-    "result.json",
-    "nanopub-gen_artifact.md"
-  ]
-}
