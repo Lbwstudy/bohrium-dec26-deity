@@ -1,3 +1,5 @@
 {
-  "skill": "citation-fact-audit"
+  "skill": "citation-fact-audit",
+  "challenge_id": "challenge-cbe96f01",
+  "core_script": "audit_citations_facts.py"
 }

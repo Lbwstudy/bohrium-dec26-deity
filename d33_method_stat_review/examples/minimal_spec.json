@@ -1,3 +1,5 @@
 {
-  "skill": "method-stat-review"
+  "skill": "method-stat-review",
+  "challenge_id": "challenge-9e7302fd",
+  "core_script": "review_methods_stats.py"
 }

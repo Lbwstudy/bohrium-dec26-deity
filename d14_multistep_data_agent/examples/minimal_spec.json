@@ -1,3 +1,5 @@
 {
-  "skill": "d14_multistep_data_agent"
+  "skill": "multistep-data-agent",
+  "challenge_id": "agent-6aefb2fd",
+  "core_script": "multistep_pipeline.py"
 }

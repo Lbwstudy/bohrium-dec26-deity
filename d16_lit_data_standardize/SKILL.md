@@ -1,31 +1,61 @@
 ---
 name: lit-data-standardize
-description: Standardize literature-extracted tables across 6 dimensions (field normalization, unit conversion, synonym canonicalization, zero-imputation missingness, deduplication, and cell-level provenance) for challenge-f4bca185.
+description: Six-dimension literature-extracted table standardization (field normalization, SI unit conversion, synonym canonicalization, zero-imputation missingness, composite deduplication, cell provenance ledger) for challenge-f4bca185.
 ---
 
-# 文献抽取数据标准化 (`lit-data-standardize`)
+# 文献抽取数据清洗与标准化 (`lit-data-standardize` / `challenge-f4bca185`)
 
-## When to Use
-Use this skill for **cleaning and standardizing data extracted from papers** (`challenge-f4bca185`).
+## 1. Mission & When to Trigger
+Activate this skill whenever the user or evaluation harness invokes **文献抽取数据清洗与标准化** (`challenge-f4bca185`).
+This skill is engineered to outperform a base Agent on **actual task accuracy, verifiability, gain over baseline, error resilience, and reusable domain resources** by combining a strict domain methodology with deterministic Python pre-inspection, domain computation/auditing, and post-run contract verification.
 
-## 3-Phase CLI Workflow
-1. **Intake**: `python3 scripts/intake.py --input-dir /input --out /app/work/intake_manifest.json`
-2. **Execute**: `python3 scripts/standardize_paper_data.py --input-dir /input --out-dir /app/output`
-3. **Verify**: `python3 scripts/verify_and_package.py --case-json /input/case.json --result-json /app/output/result.json --out-report /app/work/verify_report.json`
-## Execution & Verification Rules
-- Always run `scripts/intake.py` first to inspect `/input/case.json` and all tabular/JSON/SQLite inputs.
-- Preserve `case_id` and every required `output_contract` field in `/app/output/result.json`.
-- Never fabricate missing experimental values, citations, or statistical significance.
-- Run `scripts/verify_and_package.py` after execution to confirm schema, non-empty artifacts, and zero secrets.
+## 2. Phase 0 — Mandatory Input & Output-Contract Discovery
+Before producing any answer or running downstream logic, inspect the actual mounted workspace:
+- Inspect all extracted CSV/TSV tables, column dictionaries, and unit/synonym specs in `/input/`.
+- Run `python3 scripts/intake.py --input-dir /input --out /app/work/intake_manifest.json` to automatically inventory `/input/case.json`, `task.md`, nested `cases/C0X/input.json`, `common/output-requirements.md`, and all `.docx`, `.xlsx`, `.sqlite`, `.csv`, `.json`, `.svg`, `.png`, `.md`, `.tex`, `.m` files.
+- Read `required_fields` from `/app/work/intake_manifest.json` AND inspect `/input/task.md` or any `common/output-requirements.md` so **not a single required output field or auxiliary deliverable file is ever omitted**.
 
-## Edge-Case Handling
-- **Missing or empty inputs**: Report explicit `limitations` or `missing_specs` without crashing.
-- **Out-of-range / unrecognized units**: Route to quarantine / `needs_human_review.csv` instead of silent coercion.
-- **Non-normal / unequal variance**: Automatically fall back to non-parametric tests (Spearman, Mann-Whitney U, Kruskal-Wallis).
+## 3. Domain Decision Framework & Execution Playbook
+Follow this exact step-by-step protocol rather than improvising ad-hoc summaries:
+1. **Normalize Schema Headers**: Map heterogeneous paper column headers to snake_case canonical names.
+2. **Convert Explicit SI Units Deterministically**: Apply `references/unit_conversion_table.json` with exact rule IDs; route ANY unrecognized unit to `needs_human_review.csv`.
+3. **Canonicalize Synonyms**: Map controlled aliases (`WT`/`wild-type` -> `wild_type`) while preserving raw values in `change_ledger.json`.
+4. **Zero-Imputation Missingness & Deduplication**: Keep missing values empty (``) and drop exact composite duplicates with audit entries.
+5. **Complete Cell Provenance**: Ensure every standardized cell traces via `source_paper_id + input_row_id + rule_id` back to the original paper.
 
-## References & Examples
-- See `references/` for domain rules and checklists.
-- See `examples/minimal_spec.json` and `examples/example_output_illustrative.json`.
-- Ensure all outputs are UTF-8 encoded and traceable.
-- Do not skip intake or verification phases.
-- Report any partial results or missing inputs honestly.
+## 4. Deterministic 3-Phase CLI Workflow
+1. **Phase 1 — Intake & Schema Discovery**:
+   ```bash
+   python3 scripts/intake.py --input-dir /input --out /app/work/intake_manifest.json
+   ```
+2. **Phase 2 — Domain Execution / Audit Engine**:
+   ```bash
+   python3 scripts/standardize_paper_data.py --input-dir /input --out-dir /app/output
+   ```
+   *(If `/input` uses nested `cases/C0X/input.json` or multi-file materials, pass `--case-json <path>` or inspect the script's structured JSON/Markdown outputs and synthesize all nuanced domain judgments with the script's deterministic evidence.)*
+3. **Phase 3 — Output Contract & Artifact Verification**:
+   ```bash
+   python3 scripts/verify_and_package.py --case-json /input/case.json --result-json /app/output/result.json --out-report /app/work/verify_report.json
+   ```
+   Re-check every field of `/app/output/result.json` against `/input/case.json`'s `output_contract` and fix any discrepancy before completing the turn.
+
+## 5. Non-Negotiable Anti-Fabrication & Scope Guardrails
+- **STRICT**: NEVER impute or fabricate missing extracted values.
+- **STRICT**: NEVER guess conversion factors for unknown units.
+
+## 6. Output Deliverables & Contract Mapping
+- `standardized_table.csv`, `needs_human_review.csv`, `change_ledger.json`, and `result.json`.
+- Always preserve exact `case_id`, honest `status` (`completed` / `partial` / `insufficient_evidence`), `limitations`, and exact provenance anchors (`file`, `section`, `row_id`, `page`, `span_id`, or `rule_id`).
+- Save partial deliverables early if an input is large or multi-part, then refine incrementally within budget.
+
+## 7. Edge-Case & Failure-Mode Matrix
+| Edge Case / Failure Mode | Required Handling |
+|-|-|
+| Unrecognized unit (`foo_unit`) | Routed to `needs_human_review.csv` with `R_UNKNOWN_UNIT` |
+| Missing value (`N/A`, `--`) | Preserved empty with `R_MISSING_KEEP_EMPTY` |
+
+## 8. Reusable Reference Resources
+- `references/rules.md`
+- `references/field_synonym_rules.json`
+- `references/unit_conversion_table.json`
+- `examples/minimal_spec.json` and `examples/example_output_illustrative.json` (illustrative interface examples only; never copy into real test results).

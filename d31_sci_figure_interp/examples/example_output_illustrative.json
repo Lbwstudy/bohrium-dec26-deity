@@ -1,5 +1,8 @@
 {
   "_note": "ILLUSTRATIVE EXAMPLE ONLY - NOT A FORMAL CASE ANSWER",
-  "case_id": "demo-01",
-  "status": "completed"
+  "case_id": "illustrative-demo-01",
+  "status": "completed",
+  "limitations": [
+    "Illustrative example only."
+  ]
 }

@@ -1,0 +1,43 @@
+{
+  "version": "1.0",
+  "predicates": {
+    "inhibits": {
+      "uri": "ex:inhibits",
+      "inverse": "inhibited_by",
+      "direction": "directed"
+    },
+    "activates": {
+      "uri": "ex:activates",
+      "inverse": "activated_by",
+      "direction": "directed"
+    },
+    "increases": {
+      "uri": "ex:increases",
+      "direction": "directed"
+    },
+    "decreases": {
+      "uri": "ex:decreases",
+      "direction": "directed"
+    },
+    "improves": {
+      "uri": "ex:improves",
+      "direction": "directed"
+    },
+    "outperforms": {
+      "uri": "ex:outperforms",
+      "direction": "directed"
+    },
+    "associated_with": {
+      "uri": "ex:associated_with",
+      "direction": "symmetric"
+    },
+    "causes": {
+      "uri": "ex:causes",
+      "direction": "directed"
+    },
+    "uses": {
+      "uri": "ex:uses",
+      "direction": "directed"
+    }
+  }
+}

@@ -6,6 +6,8 @@ import argparse
 import csv
 import json
 import sqlite3
+import xml.etree.ElementTree as ET
+import zipfile
 from pathlib import Path
 from typing import Any
 
@@ -72,9 +74,37 @@ def inspect_file(path: Path) -> dict[str, Any]:
             conn.close()
         except Exception as e:
             info["error"] = str(e)
-    elif suf in (".md", ".txt", ".svg", ".tex", ".yaml", ".yml"):
+    elif suf in (".md", ".txt", ".svg", ".tex", ".yaml", ".yml", ".m", ".bib", ".trig"):
         txt, enc = read_text_with_fallback(path)
         info.update({"kind": "text", "encoding": enc, "chars": len(txt), "lines": len(txt.splitlines())})
+    elif suf == ".docx":
+        info["kind"] = "docx"
+        try:
+            with zipfile.ZipFile(path) as zf:
+                xml_bytes = zf.read("word/document.xml")
+            root = ET.fromstring(xml_bytes)
+            paras = []
+            for p_el in root.iter():
+                if p_el.tag.endswith("}p"):
+                    txt = "".join(t.text for t in p_el.iter() if t.tag.endswith("}t") and t.text)
+                    if txt.strip():
+                        paras.append(txt.strip())
+            info["paragraph_count"] = len(paras)
+            info["preview"] = " | ".join(paras[:3])[:300]
+        except Exception as e:
+            info["error"] = str(e)
+    elif suf == ".xlsx":
+        info["kind"] = "xlsx"
+        try:
+            with zipfile.ZipFile(path) as zf:
+                wb = ET.fromstring(zf.read("xl/workbook.xml"))
+            sheets = [el.attrib.get("name", "") for el in wb.iter() if el.tag.endswith("}sheet")]
+            info["sheets"] = sheets
+            info["sheet_count"] = len(sheets)
+        except Exception as e:
+            info["error"] = str(e)
+    elif suf in (".png", ".jpg", ".jpeg", ".pdf"):
+        info["kind"] = suf.lstrip(".")
     else:
         info["kind"] = "binary_or_other"
     return info
@@ -98,10 +128,14 @@ def main() -> int:
         task_md, _ = read_text_with_fallback(in_dir / "task.md")
 
     files = [inspect_file(p) for p in sorted(in_dir.rglob("*")) if p.is_file()] if in_dir.is_dir() else []
+    common_docs = [f["path"] for f in files if "common" in f["path"].lower() or "output-requirements" in f["name"].lower()]
+    case_inputs = [f["path"] for f in files if f["name"].lower() in ("case.json", "input.json")]
     manifest = {
         "case_id": case_data.get("case_id", "unknown"),
         "required_fields": extract_contract(case_data),
         "task_md_chars": len(task_md),
+        "case_inputs": case_inputs,
+        "common_docs": common_docs,
         "file_count": len(files),
         "files": files,
     }

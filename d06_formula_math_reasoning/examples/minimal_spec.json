@@ -1,3 +1,5 @@
 {
-  "skill": "d06_formula_math_reasoning"
+  "skill": "formula-math-reasoning",
+  "challenge_id": "challenge-7c37626c",
+  "core_script": "parse_verify_math.py"
 }

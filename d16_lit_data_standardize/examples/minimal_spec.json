@@ -1,3 +1,5 @@
 {
-  "skill": "d16_lit_data_standardize"
+  "skill": "lit-data-standardize",
+  "challenge_id": "challenge-f4bca185",
+  "core_script": "standardize_paper_data.py"
 }

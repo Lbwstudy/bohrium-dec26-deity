@@ -1,3 +1,5 @@
 {
-  "skill": "ai-faithful-rewrite"
+  "skill": "ai-faithful-rewrite",
+  "challenge_id": "ai-e194e609",
+  "core_script": "rewrite_faithful.py"
 }

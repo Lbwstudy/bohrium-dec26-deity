@@ -1,3 +1,5 @@
 {
-  "skill": "discussion-hedge-prevent"
+  "skill": "discussion-hedge-prevent",
+  "challenge_id": "challenge-b54a152b",
+  "core_script": "draft_clean_discussion.py"
 }

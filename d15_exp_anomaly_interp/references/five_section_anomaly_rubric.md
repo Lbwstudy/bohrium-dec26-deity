@@ -1,6 +1,6 @@
-# Five-Section Anomaly Rubric
-1. `trend_and_control_summary`
-2. `localized_anomalies`
-3. `ranked_root_cause_hypotheses`
-4. `verification_checklist`
-5. `ambiguities_and_limitations`
+# Official 5-Section Experimental Interpretation Rubric (challenge-8354c69a)
+1. Trend & Control Summary
+2. Localized Anomalies (exact file/sheet/batch/channel/split)
+3. Ranked Root-Cause Hypotheses (ordered by testability)
+4. Actionable Verification Checklist
+5. Ambiguities & Non-Fabrication Limitations

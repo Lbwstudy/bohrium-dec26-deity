@@ -1,3 +1,5 @@
 {
-  "skill": "frontier-trend-analysis"
+  "skill": "frontier-trend-analysis",
+  "challenge_id": "challenge-073af7d3",
+  "core_script": "analyze_frontiers.py"
 }

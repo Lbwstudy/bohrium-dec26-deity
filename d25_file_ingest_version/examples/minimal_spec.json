@@ -1,3 +1,5 @@
 {
-  "skill": "file-ingest-version"
+  "skill": "file-ingest-version",
+  "challenge_id": "challenge-2bfd9194",
+  "core_script": "ingest_version_archive.py"
 }

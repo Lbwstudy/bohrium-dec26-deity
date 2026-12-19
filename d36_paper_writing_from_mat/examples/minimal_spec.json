@@ -1,3 +1,5 @@
 {
-  "skill": "paper-writing-from-mat"
+  "skill": "paper-writing-from-mat",
+  "challenge_id": "challenge-308a6fdc",
+  "core_script": "draft_paper_from_materials.py"
 }

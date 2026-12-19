@@ -1,3 +1,5 @@
 {
-  "skill": "writing-boundary-switch"
+  "skill": "writing-boundary-switch",
+  "challenge_id": "challenge-7817b701",
+  "core_script": "route_writing_boundary.py"
 }

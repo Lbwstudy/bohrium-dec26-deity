@@ -1,3 +1,5 @@
 {
-  "skill": "d15_exp_anomaly_interp"
+  "skill": "exp-anomaly-interp",
+  "challenge_id": "challenge-8354c69a",
+  "core_script": "interpret_anomalies.py"
 }

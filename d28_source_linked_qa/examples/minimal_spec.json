@@ -1,3 +1,5 @@
 {
-  "skill": "source-linked-qa"
+  "skill": "source-linked-qa",
+  "challenge_id": "challenge-80dd5ddc",
+  "core_script": "answer_source_linked.py"
 }

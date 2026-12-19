@@ -1,3 +1,5 @@
 {
-  "skill": "annotation-organize"
+  "skill": "annotation-organize",
+  "challenge_id": "challenge-c050aaed",
+  "core_script": "organize_annotations.py"
 }

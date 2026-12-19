@@ -1,3 +1,5 @@
 {
-  "skill": "sci-figure-interp"
+  "skill": "sci-figure-interp",
+  "challenge_id": "challenge-f35e4ca5",
+  "core_script": "interpret_sci_figures.py"
 }

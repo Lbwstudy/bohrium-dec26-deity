@@ -1,3 +1,5 @@
 {
-  "skill": "nanopublications"
+  "skill": "nanopublications",
+  "challenge_id": "product-arena-09-0e8befd4",
+  "core_script": "build_nanopub_trig.py"
 }

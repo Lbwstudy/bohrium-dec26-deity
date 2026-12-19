@@ -1,3 +1,5 @@
 {
-  "skill": "series-style-unify"
+  "skill": "series-style-unify",
+  "challenge_id": "challenge-c6011c12",
+  "core_script": "unify_series_style.py"
 }

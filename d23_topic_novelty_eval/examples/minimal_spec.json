@@ -1,3 +1,5 @@
 {
-  "skill": "topic-novelty-eval"
+  "skill": "topic-novelty-eval",
+  "challenge_id": "challenge-041f89c5",
+  "core_script": "assess_novelty.py"
 }

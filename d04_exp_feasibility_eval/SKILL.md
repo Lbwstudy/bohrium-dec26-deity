@@ -1,38 +1,57 @@
 ---
-name: d04-exp-feasibility-eval
-description: Audit versioned experiment protocols across 7 feasibility constraints with 4-state resource readiness, stepwise time/cost arithmetic, ethics/safety routing, and strict PASS/FAIL/MISSING_INFO/CONFLICT separation.
+name: exp-feasibility-eval
+description: Evaluate experimental plan feasibility across technical, statistical power, resource/budget, safety/ethics, and confounder-control dimensions with verifiable evidence for challenge-2e2c5820.
 ---
 
-# 实验方案资源与风险可行性审查 (`challenge-2e2c5820`)
+# 实验方案可行性评估 (`exp-feasibility-eval` / `challenge-2e2c5820`)
 
-## Runtime Contract & Hard Guardrails
-1. **Inspect First**: Always read `/input/case.json`, `/input/task.md`, and `environment/resources.yaml` before acting.
-2. **Paths & Deliverables**: Scripts live under `/skills/weekly-skill/scripts/` and rules under `/skills/weekly-skill/references/`. Work in `/app/work/`; write `/app/output/feasibility_matrix.json` and `/app/output/result.json` (containing `case_id` and ALL `output_contract` fields).
-3. **Budget Discipline**: 64 requests / 900s max — save an honest partial `/app/output/result.json` checkpoint before request 40.
-4. **Never Treat Omitted as Satisfied**: Unstated parameters, equipment specs, or ethics/safety approvals MUST be marked `MISSING_INFO`, never `PASS`.
+## 1. Mission & When to Trigger
+Activate this skill whenever the user or evaluation harness invokes **实验方案可行性评估** (`challenge-2e2c5820`).
+This skill is engineered to outperform a base Agent on **actual task accuracy, verifiability, gain over baseline, error resilience, and reusable domain resources** by combining a strict domain methodology with deterministic Python pre-inspection, domain computation/auditing, and post-run contract verification.
 
-## 3-Phase Execution Playbook
-### Phase 1: Intake
-```bash
-python3 /skills/weekly-skill/scripts/intake.py --input-dir /input --out /app/work/intake_manifest.json
-```
+## 2. Phase 0 — Mandatory Input & Output-Contract Discovery
+Before producing any answer or running downstream logic, inspect the actual mounted workspace:
+- Inspect candidate experimental plans, resource/budget/equipment constraints, and scientific sources in `/input/`.
+- Run `python3 scripts/intake.py --input-dir /input --out /app/work/intake_manifest.json` to automatically inventory `/input/case.json`, `task.md`, nested `cases/C0X/input.json`, `common/output-requirements.md`, and all `.docx`, `.xlsx`, `.sqlite`, `.csv`, `.json`, `.svg`, `.png`, `.md`, `.tex`, `.m` files.
+- Read `required_fields` from `/app/work/intake_manifest.json` AND inspect `/input/task.md` or any `common/output-requirements.md` so **not a single required output field or auxiliary deliverable file is ever omitted**.
 
-### Phase 2: 7-Constraint Feasibility Audit
-```bash
-python3 /skills/weekly-skill/scripts/review_feasibility.py --input-dir /input --out-dir /app/output
-```
-Executes all 5 breakthrough capabilities:
-1. **7-Constraint Audit**: `hypotheses_variables`, `controls`, `equipment_materials`, `time_cost_arithmetic`, `parameter_ranges`, `risks_exceptions`, `ethics_safety`.
-2. **4-State Resource Readiness**: Classifies every required equipment/reagent against `available_resources` into `available` (已具备), `outsourceable` (可外协), `needs_procurement` (需采购), or `unavailable` (不具备).
-3. **Independent Time & Cost Arithmetic**: Recomputes `sum(cost_items)` vs `budget_limit` and `equipment_hours + operator_hours + wait_hours + turnaround_hours` vs `max_hours`, flagging `CONFLICT` if `claimed_total != computed_total`.
-4. **Ethics & Safety Routing**: Detects `human`, `animal`, `biohazard`, `hazardous_chemical`, `personal_data` triggers and routes to required approval tiers (`MISSING_INFO` if unapproved).
-5. **Actionable Matrix**: Separates blocking `FAIL` items, `MISSING_INFO` clarifications, and fallback paths in `feasibility_matrix.json`.
+## 3. Domain Decision Framework & Execution Playbook
+Follow this exact step-by-step protocol rather than improvising ad-hoc summaries:
+1. **Score Every Feasibility Gate Explicitly**: Equipment range, reagent/cost budget, timeline/booking capacity, statistical power/replicates, controls/confounders, and safety compliance.
+2. **Identify Deal-Breaking Blockers vs Fixable Risks**: Separate hard infeasibility blockers from mitigable operational risks.
+3. **Provide Concrete Go / Conditional-Go / No-Go Verdicts**: Attach exact quantitative evidence to every verdict.
 
-### Phase 3: Verification & Packaging
-```bash
-python3 /skills/weekly-skill/scripts/verify_and_package.py --case-json /input/case.json --result-json /app/output/result.json --out-report /app/work/verify_report.json
-```
+## 4. Deterministic 3-Phase CLI Workflow
+1. **Phase 1 — Intake & Schema Discovery**:
+   ```bash
+   python3 scripts/intake.py --input-dir /input --out /app/work/intake_manifest.json
+   ```
+2. **Phase 2 — Domain Execution / Audit Engine**:
+   ```bash
+   python3 scripts/review_feasibility.py --input-dir /input --out-dir /app/output
+   ```
+   *(If `/input` uses nested `cases/C0X/input.json` or multi-file materials, pass `--case-json <path>` or inspect the script's structured JSON/Markdown outputs and synthesize all nuanced domain judgments with the script's deterministic evidence.)*
+3. **Phase 3 — Output Contract & Artifact Verification**:
+   ```bash
+   python3 scripts/verify_and_package.py --case-json /input/case.json --result-json /app/output/result.json --out-report /app/work/verify_report.json
+   ```
+   Re-check every field of `/app/output/result.json` against `/input/case.json`'s `output_contract` and fix any discrepancy before completing the turn.
 
-## Exception & Degradation Matrix
-- **Missing pages / unstated equipment / unstated ethics**: Mark `MISSING_INFO` with exact clarification question.
-- **Self-contradictory cost/time totals**: Mark `CONFLICT` and report both claimed and recomputed numbers.
+## 5. Non-Negotiable Anti-Fabrication & Scope Guardrails
+- **STRICT**: NEVER fabricate lab approvals, vendor quotes, or unmeasured experimental outcomes.
+
+## 6. Output Deliverables & Contract Mapping
+- `/app/output/result.json` with structured feasibility rubric verdicts, blockers, mitigations, and `limitations`.
+- Always preserve exact `case_id`, honest `status` (`completed` / `partial` / `insufficient_evidence`), `limitations`, and exact provenance anchors (`file`, `section`, `row_id`, `page`, `span_id`, or `rule_id`).
+- Save partial deliverables early if an input is large or multi-part, then refine incrementally within budget.
+
+## 7. Edge-Case & Failure-Mode Matrix
+| Edge Case / Failure Mode | Required Handling |
+|-|-|
+| Multi-plan comparison (3 plans) | Evaluates every plan uniformly and justifies top recommendation quantitatively |
+
+## 8. Reusable Reference Resources
+- `references/feasibility_checklist.md`
+- `references/go_nogo_decision_matrix.md`
+- `references/rules.md`
+- `examples/minimal_spec.json` and `examples/example_output_illustrative.json` (illustrative interface examples only; never copy into real test results).

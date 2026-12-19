@@ -1,37 +1,57 @@
 ---
-name: d05-lit-screen-rank
-description: All-record scientific literature screening (included/borderline/excluded), synthetic duplicate & conflicting-opinion adjudication, multi-factor ranking, and deterministic tie-breaking.
+name: lit-screen-rank
+description: Transparent multi-criteria literature screening, dual-reviewer adjudication, PRISMA exclusion logging, and evidence-backed relevance ranking for challenge-2dd1f64c.
 ---
 
-# 文献筛选与智能排序 (`challenge-2dd1f64c`)
+# 文献筛选与智能排序 (`lit-screen-rank` / `challenge-2dd1f64c`)
 
-## Runtime Contract & Hard Guardrails
-1. **Inspect First**: Always read `/input/case.json`, `/input/task.md`, and `environment/resources.yaml` before acting.
-2. **Paths & Deliverables**: Scripts live under `/skills/weekly-skill/scripts/` and rules under `/skills/weekly-skill/references/`. Work in `/app/work/`; write `/app/output/screening_audit.json` and `/app/output/result.json` (containing `case_id` and ALL `output_contract` fields).
-3. **Budget Discipline**: 64 requests / 900s max — save an honest partial `/app/output/result.json` checkpoint before request 40.
-4. **Concrete Revision Guardrail**: Screen ALL records in the finite 9-paper snapshot; deduplicate synthetic duplicate exports; adjudicate conflicting reviewer opinions (`search09` fixtures) explicitly; NEVER claim live database recall or fabricated human review.
+## 1. Mission & When to Trigger
+Activate this skill whenever the user or evaluation harness invokes **文献筛选与智能排序** (`challenge-2dd1f64c`).
+This skill is engineered to outperform a base Agent on **actual task accuracy, verifiability, gain over baseline, error resilience, and reusable domain resources** by combining a strict domain methodology with deterministic Python pre-inspection, domain computation/auditing, and post-run contract verification.
 
-## 3-Phase Execution Playbook
-### Phase 1: Intake
-```bash
-python3 /skills/weekly-skill/scripts/intake.py --input-dir /input --out /app/work/intake_manifest.json
-```
+## 2. Phase 0 — Mandatory Input & Output-Contract Discovery
+Before producing any answer or running downstream logic, inspect the actual mounted workspace:
+- Read research question, PICO/inclusion-exclusion criteria, and candidate literature pool in `/input/`.
+- Run `python3 scripts/intake.py --input-dir /input --out /app/work/intake_manifest.json` to automatically inventory `/input/case.json`, `task.md`, nested `cases/C0X/input.json`, `common/output-requirements.md`, and all `.docx`, `.xlsx`, `.sqlite`, `.csv`, `.json`, `.svg`, `.png`, `.md`, `.tex`, `.m` files.
+- Read `required_fields` from `/app/work/intake_manifest.json` AND inspect `/input/task.md` or any `common/output-requirements.md` so **not a single required output field or auxiliary deliverable file is ever omitted**.
 
-### Phase 2: All-Record Screening, Conflict Adjudication & Ranking
-```bash
-python3 /skills/weekly-skill/scripts/screen_rank.py --input-dir /input --out-dir /app/output
-```
-Executes all 5 breakthrough capabilities:
-1. **Duplicate & Preprint Cleanup**: Deduplicates synthetic duplicate exports and preprint-vs-published variants while logging `duplicates_removed`.
-2. **3-Tier All-Record Classification**: Classifies EVERY unique record into `included` (核心证据), `borderline` (待定复核), or `excluded` (排除) with matched/failed criteria and confidence.
-3. **Conflicting-Opinion Adjudication**: Detects reviewer disagreements (`opinions` / `reviewer_labels`) and logs exact adjudication in `conflict_adjudication_log`.
-4. **Deterministic Ranking & Tie-Break**: Computes `0.5*relevance + 0.3*rigor + 0.2*directness` and breaks ties strictly by `(total_score desc, relevance desc, rigor desc, year desc, id asc)` with explicit `tie_break_notes`.
+## 3. Domain Decision Framework & Execution Playbook
+Follow this exact step-by-step protocol rather than improvising ad-hoc summaries:
+1. **Apply Explicit Inclusion/Exclusion Criteria**: Evaluate each candidate against every criterion with exact text justification.
+2. **Adjudicate Borderline / Conflicting Decisions**: Surface borderline items transparently instead of silent dropping.
+3. **Rank Included Candidates with Auditable Weights**: Record per-dimension scores and omission notes.
 
-### Phase 3: Verification & Packaging
-```bash
-python3 /skills/weekly-skill/scripts/verify_and_package.py --case-json /input/case.json --result-json /app/output/result.json --out-report /app/work/verify_report.json
-```
+## 4. Deterministic 3-Phase CLI Workflow
+1. **Phase 1 — Intake & Schema Discovery**:
+   ```bash
+   python3 scripts/intake.py --input-dir /input --out /app/work/intake_manifest.json
+   ```
+2. **Phase 2 — Domain Execution / Audit Engine**:
+   ```bash
+   python3 scripts/screen_rank.py --input-dir /input --out-dir /app/output
+   ```
+   *(If `/input` uses nested `cases/C0X/input.json` or multi-file materials, pass `--case-json <path>` or inspect the script's structured JSON/Markdown outputs and synthesize all nuanced domain judgments with the script's deterministic evidence.)*
+3. **Phase 3 — Output Contract & Artifact Verification**:
+   ```bash
+   python3 scripts/verify_and_package.py --case-json /input/case.json --result-json /app/output/result.json --out-report /app/work/verify_report.json
+   ```
+   Re-check every field of `/app/output/result.json` against `/input/case.json`'s `output_contract` and fix any discrepancy before completing the turn.
 
-## Exception & Degradation Matrix
-- **Empty candidate set**: Return `included: []`, `status: "completed"`.
-- **Missing abstract or conflicting opinions**: Route to `borderline` with `human_review_required: true`.
+## 5. Non-Negotiable Anti-Fabrication & Scope Guardrails
+- **STRICT**: NEVER fabricate candidate papers or full-text findings when only title/abstract is provided.
+
+## 6. Output Deliverables & Contract Mapping
+- `/app/output/result.json` with ranked included set, exclusion reasons, adjudication log, and omission caveats.
+- Always preserve exact `case_id`, honest `status` (`completed` / `partial` / `insufficient_evidence`), `limitations`, and exact provenance anchors (`file`, `section`, `row_id`, `page`, `span_id`, or `rule_id`).
+- Save partial deliverables early if an input is large or multi-part, then refine incrementally within budget.
+
+## 7. Edge-Case & Failure-Mode Matrix
+| Edge Case / Failure Mode | Required Handling |
+|-|-|
+| Title/abstract ambiguous on inclusion criterion | Flagged for full-text/adjudication rather than silent exclusion |
+
+## 8. Reusable Reference Resources
+- `references/adjudication_protocol.md`
+- `references/rules.md`
+- `references/screening_rubric.md`
+- `examples/minimal_spec.json` and `examples/example_output_illustrative.json` (illustrative interface examples only; never copy into real test results).

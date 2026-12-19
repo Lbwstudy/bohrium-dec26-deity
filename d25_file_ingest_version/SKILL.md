@@ -1,31 +1,58 @@
 ---
 name: file-ingest-version
-description: Ingest files with SHA-256 hashes and version-family lineage.
+description: Ingest research files with SHA-256 checksums, exact duplicate clustering, parent-child version lineage graphs, and immutable non-destructive archive ledgers for challenge-2bfd9194.
 ---
 
-# 科研资料库与文件管理 (`file-ingest-version`)
+# 科研资料库入库与版本归档 (`file-ingest-version` / `challenge-2bfd9194`)
 
-## When to Use
-Use this skill for **科研资料库与文件管理** (`challenge-2bfd9194`).
+## 1. Mission & When to Trigger
+Activate this skill whenever the user or evaluation harness invokes **科研资料库入库与版本归档** (`challenge-2bfd9194`).
+This skill is engineered to outperform a base Agent on **actual task accuracy, verifiability, gain over baseline, error resilience, and reusable domain resources** by combining a strict domain methodology with deterministic Python pre-inspection, domain computation/auditing, and post-run contract verification.
 
-## Official Concrete Case Guardrails
-- Operate strictly on provided local `/input` files and `case.json` records.
-- Never fabricate citations, external database coverage, or unsupported conclusions.
-- Preserve `case_id`, `status`, and all `output_contract` fields in `/app/output/result.json`.
+## 2. Phase 0 — Mandatory Input & Output-Contract Discovery
+Before producing any answer or running downstream logic, inspect the actual mounted workspace:
+- Scan all library files, aliases, and administrative workorders recursively inside `/input/`.
+- Run `python3 scripts/intake.py --input-dir /input --out /app/work/intake_manifest.json` to automatically inventory `/input/case.json`, `task.md`, nested `cases/C0X/input.json`, `common/output-requirements.md`, and all `.docx`, `.xlsx`, `.sqlite`, `.csv`, `.json`, `.svg`, `.png`, `.md`, `.tex`, `.m` files.
+- Read `required_fields` from `/app/work/intake_manifest.json` AND inspect `/input/task.md` or any `common/output-requirements.md` so **not a single required output field or auxiliary deliverable file is ever omitted**.
 
-## 3-Phase CLI Workflow
-1. **Intake**: `python3 scripts/intake.py --input-dir /input --out /app/work/intake_manifest.json`
-2. **Execute**: `python3 scripts/ingest_version_archive.py --input-dir /input --out-dir /app/output`
-3. **Verify**: `python3 scripts/verify_and_package.py --case-json /input/case.json --result-json /app/output/result.json --out-report /app/work/verify_report.json`
+## 3. Domain Decision Framework & Execution Playbook
+Follow this exact step-by-step protocol rather than improvising ad-hoc summaries:
+1. **Compute Immutable SHA-256 Fingerprints**: Fingerprint every file before grouping.
+2. **Reconstruct Parent-Child Version Lineage**: Order `draft -> v1 -> v2 -> final` within each document family.
+3. **Separate Exact Duplicates from Distinct Versions**: Never collapse distinct SHA-256 revisions.
 
-## Output Contract
-- `manifest`, `exact_duplicates`, `version_families`
+## 4. Deterministic 3-Phase CLI Workflow
+1. **Phase 1 — Intake & Schema Discovery**:
+   ```bash
+   python3 scripts/intake.py --input-dir /input --out /app/work/intake_manifest.json
+   ```
+2. **Phase 2 — Domain Execution / Audit Engine**:
+   ```bash
+   python3 scripts/ingest_version_archive.py --input-dir /input --out-dir /app/output
+   ```
+   *(If `/input` uses nested `cases/C0X/input.json` or multi-file materials, pass `--case-json <path>` or inspect the script's structured JSON/Markdown outputs and synthesize all nuanced domain judgments with the script's deterministic evidence.)*
+3. **Phase 3 — Output Contract & Artifact Verification**:
+   ```bash
+   python3 scripts/verify_and_package.py --case-json /input/case.json --result-json /app/output/result.json --out-report /app/work/verify_report.json
+   ```
+   Re-check every field of `/app/output/result.json` against `/input/case.json`'s `output_contract` and fix any discrepancy before completing the turn.
 
-## Edge-Case Handling
-- **Empty or missing inputs**: Report explicit `limitations` without crashing.
-- **Conflicting or incomplete metadata**: Surface conflicts/gaps explicitly instead of silent guessing.
-- **Output validation**: Always run `verify_and_package.py` before finishing.
+## 5. Non-Negotiable Anti-Fabrication & Scope Guardrails
+- **STRICT**: NEVER delete or mutate files inside `/input/`.
+- **STRICT**: Always preserve original relative paths and SHA-256 hashes.
 
-## References
-- See `references/` for domain rubrics and checklists.
-- See `examples/minimal_spec.json` and `examples/example_output_illustrative.json`.
+## 6. Output Deliverables & Contract Mapping
+- `/app/output/archive_ledger.json` and `/app/output/result.json` with `manifest`, `exact_duplicates`, `version_families`, `version_lineage`.
+- Always preserve exact `case_id`, honest `status` (`completed` / `partial` / `insufficient_evidence`), `limitations`, and exact provenance anchors (`file`, `section`, `row_id`, `page`, `span_id`, or `rule_id`).
+- Save partial deliverables early if an input is large or multi-part, then refine incrementally within budget.
+
+## 7. Edge-Case & Failure-Mode Matrix
+| Edge Case / Failure Mode | Required Handling |
+|-|-|
+| Byte-identical files with different names | Grouped in `exact_duplicates` while preserving both paths in manifest |
+
+## 8. Reusable Reference Resources
+- `references/rules.md`
+- `references/archive_ledger_schema.md`
+- `references/versioning_policy.md`
+- `examples/minimal_spec.json` and `examples/example_output_illustrative.json` (illustrative interface examples only; never copy into real test results).

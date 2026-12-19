@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Research Topic & Novelty Assessment (challenge-041f89c5)."""
+"""Multi-Dimensional Research Topic & Novelty Assessment (challenge-041f89c5)."""
 import argparse
 import json
 import re
@@ -11,21 +11,33 @@ def toks(s: str) -> set[str]:
     return {t for t in re.findall(r"[a-z0-9]+", s.lower()) if len(t) >= 3}
 
 
+def jaccard(a: set[str], b: set[str]) -> float:
+    u = len(a | b)
+    return round(len(a & b) / u, 4) if u else 0.0
+
+
 def assess_novelty(case_data: dict[str, Any], in_dir: Path) -> dict[str, Any]:
     topic = case_data.get("proposed_topic") or {}
-    t_text = f"{topic.get('title', '')} {topic.get('abstract', '')} {' '.join(topic.get('methods', []))}"
-    t_set = toks(t_text)
-    corpus = case_data.get("prior_works") or []
+    t_title = toks(str(topic.get("title", "")))
+    t_meth = toks(" ".join(topic.get("methods") or []))
+    t_all = toks(f"{topic.get('title', '')} {topic.get('abstract', '')} {' '.join(topic.get('methods', []))}")
+
+    corpus = list(case_data.get("prior_works") or [])
     if not corpus and (in_dir / "prior_works.json").is_file():
         corpus = json.loads((in_dir / "prior_works.json").read_text(encoding="utf-8"))
 
     matches = []
     for p in corpus:
-        p_text = f"{p.get('title', '')} {p.get('abstract', '')} {' '.join(p.get('methods', []))}"
-        p_set = toks(p_text)
-        u = len(t_set | p_set)
-        sim = round(len(t_set & p_set) / u, 4) if u else 0.0
-        matches.append({"id": p.get("id") or p.get("title"), "similarity": sim, "shared_terms": sorted(t_set & p_set)[:12]})
+        p_all = toks(f"{p.get('title', '')} {p.get('abstract', '')} {' '.join(p.get('methods', []))}")
+        p_meth = toks(" ".join(p.get("methods") or []))
+        sim = jaccard(t_all, p_all)
+        matches.append({
+            "id": p.get("id") or p.get("title"),
+            "similarity": sim,
+            "method_similarity": jaccard(t_meth, p_meth) if (t_meth and p_meth) else None,
+            "shared_terms": sorted(t_all & p_all)[:12],
+            "distinct_proposed_terms": sorted(t_all - p_all)[:12],
+        })
     matches.sort(key=lambda x: -x["similarity"])
 
     max_sim = matches[0]["similarity"] if matches else 0.0
@@ -35,8 +47,9 @@ def assess_novelty(case_data: dict[str, Any], in_dir: Path) -> dict[str, Any]:
         "status": "completed",
         "novelty_tier": tier,
         "max_similarity": max_sim,
+        "corpus_size": len(corpus),
         "closest_prior_works": matches[:5],
-        "limitations": ["Novelty assessed strictly against provided finite local corpus; not global novelty."],
+        "limitations": ["Novelty is assessed strictly against the finite local prior-work corpus; global discipline novelty is never claimed."],
     }
 
 

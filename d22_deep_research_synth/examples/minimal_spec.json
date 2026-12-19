@@ -1,3 +1,5 @@
 {
-  "skill": "deep-research-synth"
+  "skill": "deep-research-synth",
+  "challenge_id": "agent-f8fb8bda",
+  "core_script": "synthesize_evidence.py"
 }

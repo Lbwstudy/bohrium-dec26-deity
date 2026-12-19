@@ -1,3 +1,5 @@
 {
-  "skill": "multidoc-compare"
+  "skill": "multidoc-compare",
+  "challenge_id": "challenge-95061011",
+  "core_script": "compare_multidoc.py"
 }

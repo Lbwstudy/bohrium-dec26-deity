@@ -1,3 +1,5 @@
 {
-  "skill": "d12_stat_analysis"
+  "skill": "sci-stat-analysis",
+  "challenge_id": "challenge-c0e1e220",
+  "core_script": "run_stat_analysis.py"
 }

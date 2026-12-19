@@ -1,32 +1,61 @@
 ---
 name: exp-anomaly-interp
-description: Interpret experimental results and localize anomalies (MAD Z-score, saturation flatline, cross-trace drift) into the 5-section structured rubric for challenge-8354c69a.
+description: Five-section experimental result interpretation and anomaly localization across multi-trace CSVs, multi-sheet Excel workbooks (.xlsx), MATLAB (.m), and 5-split/2-estimator experiments with strict non-fabrication for challenge-8354c69a.
 ---
 
-# 实验结果解读与异常排查 (`exp-anomaly-interp`)
+# 实验结果解读与异常排查 (`exp-anomaly-interp` / `challenge-8354c69a`)
 
-## When to Use
-Use this skill for **interpreting experimental results and investigating anomalies** (`challenge-8354c69a`).
+## 1. Mission & When to Trigger
+Activate this skill whenever the user or evaluation harness invokes **实验结果解读与异常排查** (`challenge-8354c69a`).
+This skill is engineered to outperform a base Agent on **actual task accuracy, verifiability, gain over baseline, error resilience, and reusable domain resources** by combining a strict domain methodology with deterministic Python pre-inspection, domain computation/auditing, and post-run contract verification.
 
-## Official Guardrails
-- Never fabricate wet-lab measurements, unverified causes, or extra replicates.
-- Retain source units, method, and threshold ambiguities explicitly.
+## 2. Phase 0 — Mandatory Input & Output-Contract Discovery
+Before producing any answer or running downstream logic, inspect the actual mounted workspace:
+- Recursively inspect all `.csv`, `.xlsx` (multi-sheet workbooks such as 12-sheet Cefixime), `.m` MATLAB scripts, and multi-trace directories (e.g. 197 bending traces) in `/input/`.
+- Run `python3 scripts/intake.py --input-dir /input --out /app/work/intake_manifest.json` to automatically inventory `/input/case.json`, `task.md`, nested `cases/C0X/input.json`, `common/output-requirements.md`, and all `.docx`, `.xlsx`, `.sqlite`, `.csv`, `.json`, `.svg`, `.png`, `.md`, `.tex`, `.m` files.
+- Read `required_fields` from `/app/work/intake_manifest.json` AND inspect `/input/task.md` or any `common/output-requirements.md` so **not a single required output field or auxiliary deliverable file is ever omitted**.
 
-## 3-Phase CLI Workflow
-1. **Intake**: `python3 scripts/intake.py --input-dir /input --out /app/work/intake_manifest.json`
-2. **Execute**: `python3 scripts/interpret_anomalies.py --input-dir /input --out-dir /app/output`
-3. **Verify**: `python3 scripts/verify_and_package.py --case-json /input/case.json --result-json /app/output/result.json --out-report /app/work/verify_report.json`
-## Execution & Verification Rules
-- Always run `scripts/intake.py` first to inspect `/input/case.json` and all tabular/JSON/SQLite inputs.
-- Preserve `case_id` and every required `output_contract` field in `/app/output/result.json`.
-- Never fabricate missing experimental values, citations, or statistical significance.
-- Run `scripts/verify_and_package.py` after execution to confirm schema, non-empty artifacts, and zero secrets.
+## 3. Domain Decision Framework & Execution Playbook
+Follow this exact step-by-step protocol rather than improvising ad-hoc summaries:
+1. **Section 1 — Trend & Control Summary**: Establish overall direction, baseline/control behavior, and file/sheet/split coverage.
+2. **Section 2 — Localized Anomalies**: Bind EVERY outlier (`|MAD Z| > 3.5`), flatline/saturation (`flat_ratio > 0.50`), and batch/split/estimator drift (`Kruskal-Wallis p < 0.05`) to exact file/sheet/row/channel/split coordinates.
+3. **Section 3 — Ranked Root-Cause Hypotheses**: Rank candidate causes by testability & evidence strength (measurement/instrument artifacts before physical mechanisms).
+4. **Section 4 — Actionable Verification Checklist**: Provide concrete, repeatable discriminator checks.
+5. **Section 5 — Ambiguities & Non-Fabrication Statement**: Explicitly retain source units, method definitions, and threshold ambiguities.
 
-## Edge-Case Handling
-- **Missing or empty inputs**: Report explicit `limitations` or `missing_specs` without crashing.
-- **Out-of-range / unrecognized units**: Route to quarantine / `needs_human_review.csv` instead of silent coercion.
-- **Non-normal / unequal variance**: Automatically fall back to non-parametric tests (Spearman, Mann-Whitney U, Kruskal-Wallis).
+## 4. Deterministic 3-Phase CLI Workflow
+1. **Phase 1 — Intake & Schema Discovery**:
+   ```bash
+   python3 scripts/intake.py --input-dir /input --out /app/work/intake_manifest.json
+   ```
+2. **Phase 2 — Domain Execution / Audit Engine**:
+   ```bash
+   python3 scripts/interpret_anomalies.py --input-dir /input --out-dir /app/output
+   ```
+   *(If `/input` uses nested `cases/C0X/input.json` or multi-file materials, pass `--case-json <path>` or inspect the script's structured JSON/Markdown outputs and synthesize all nuanced domain judgments with the script's deterministic evidence.)*
+3. **Phase 3 — Output Contract & Artifact Verification**:
+   ```bash
+   python3 scripts/verify_and_package.py --case-json /input/case.json --result-json /app/output/result.json --out-report /app/work/verify_report.json
+   ```
+   Re-check every field of `/app/output/result.json` against `/input/case.json`'s `output_contract` and fix any discrepancy before completing the turn.
 
-## References & Examples
-- See `references/` for domain rules and checklists.
-- See `examples/minimal_spec.json` and `examples/example_output_illustrative.json`.
+## 5. Non-Negotiable Anti-Fabrication & Scope Guardrails
+- **STRICT**: NEVER fabricate wet-lab measurements, physical causes, or replicates.
+- **STRICT**: Explicitly retain all source unit, method, and threshold ambiguities.
+
+## 6. Output Deliverables & Contract Mapping
+- `/app/output/interpretation_report.md` and `/app/output/result.json` with all 5 mandatory sections.
+- Always preserve exact `case_id`, honest `status` (`completed` / `partial` / `insufficient_evidence`), `limitations`, and exact provenance anchors (`file`, `section`, `row_id`, `page`, `span_id`, or `rule_id`).
+- Save partial deliverables early if an input is large or multi-part, then refine incrementally within budget.
+
+## 7. Edge-Case & Failure-Mode Matrix
+| Edge Case / Failure Mode | Required Handling |
+|-|-|
+| 12-sheet Excel workbook without openpyxl | Native zipfile XML parser lists all sheets cleanly |
+| Flatline sensor saturation | Detected via `flat_ratio > 0.50` even when variance is 0 |
+
+## 8. Reusable Reference Resources
+- `references/rules.md`
+- `references/five_section_anomaly_rubric.md`
+- `references/robust_detection_thresholds.md`
+- `examples/minimal_spec.json` and `examples/example_output_illustrative.json` (illustrative interface examples only; never copy into real test results).

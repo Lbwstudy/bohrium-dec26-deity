@@ -1,3 +1,5 @@
 {
-  "skill": "academic-compliance"
+  "skill": "academic-compliance",
+  "challenge_id": "challenge-de9f0708",
+  "core_script": "audit_compliance.py"
 }

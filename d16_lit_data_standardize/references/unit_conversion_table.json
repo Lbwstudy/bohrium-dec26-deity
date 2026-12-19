@@ -23,5 +23,25 @@
     "factor": 1000.0,
     "target": "kPa",
     "rule_id": "U_MPA"
+  },
+  "pa": {
+    "factor": 0.001,
+    "target": "kPa",
+    "rule_id": "U_PA"
+  },
+  "s": {
+    "factor": 1.0,
+    "target": "s",
+    "rule_id": "U_S"
+  },
+  "min": {
+    "factor": 60.0,
+    "target": "s",
+    "rule_id": "U_MIN"
+  },
+  "h": {
+    "factor": 3600.0,
+    "target": "s",
+    "rule_id": "U_H"
   }
 }

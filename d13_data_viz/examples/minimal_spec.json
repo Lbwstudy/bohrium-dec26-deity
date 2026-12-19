@@ -1,3 +1,5 @@
 {
-  "skill": "d13_data_viz"
+  "skill": "sci-data-viz",
+  "challenge_id": "challenge-9562cc8d",
+  "core_script": "build_sci_viz.py"
 }

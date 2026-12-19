@@ -1,3 +1,5 @@
 {
-  "skill": "patent-tech-search"
+  "skill": "patent-tech-search",
+  "challenge_id": "challenge-ad3e9357",
+  "core_script": "search_patents.py"
 }

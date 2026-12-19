@@ -1,3 +1,5 @@
 {
-  "skill": "classify-name-dedup"
+  "skill": "classify-name-dedup",
+  "challenge_id": "challenge-666fefb0",
+  "core_script": "classify_dedup_files.py"
 }

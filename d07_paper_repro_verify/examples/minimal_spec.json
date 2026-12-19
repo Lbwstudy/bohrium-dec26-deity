@@ -1,3 +1,5 @@
 {
-  "skill": "d07_paper_repro_verify"
+  "skill": "paper-repro-verify",
+  "challenge_id": "challenge-da62e8d4",
+  "core_script": "repro_verify.py"
 }

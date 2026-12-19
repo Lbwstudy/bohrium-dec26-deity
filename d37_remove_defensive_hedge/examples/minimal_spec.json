@@ -1,3 +1,5 @@
 {
-  "skill": "remove-defensive-hedge"
+  "skill": "remove-defensive-hedge",
+  "challenge_id": "challenge-44dab433",
+  "core_script": "prune_defensive_hedges.py"
 }

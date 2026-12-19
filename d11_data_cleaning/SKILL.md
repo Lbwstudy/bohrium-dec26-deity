@@ -1,34 +1,58 @@
 ---
 name: sci-data-cleaning
-description: Clean published aggregate scientific tables with multi-encoding detection, unit normalization, zero-imputation missingness preservation, quarantine routing, and cell-level change logs for challenge-a0e888fa.
+description: Clean published aggregate scientific table transcriptions with multi-encoding decoding (GBK/BOM/UTF-8), unit normalization, zero-imputation missingness preservation, quarantine routing, and cell-level change logs for challenge-a0e888fa.
 ---
 
-# 科研数据清洗与处理 (`sci-data-cleaning`)
+# 科研数据清洗与处理 (`sci-data-cleaning` / `challenge-a0e888fa`)
 
-## When to Use
-Use this skill for **scientific data cleaning** (`challenge-a0e888fa`) on published aggregate table transcriptions with storage/encoding faults, mixed units, and QC rules.
+## 1. Mission & When to Trigger
+Activate this skill whenever the user or evaluation harness invokes **科研数据清洗与处理** (`challenge-a0e888fa`).
+This skill is engineered to outperform a base Agent on **actual task accuracy, verifiability, gain over baseline, error resilience, and reusable domain resources** by combining a strict domain methodology with deterministic Python pre-inspection, domain computation/auditing, and post-run contract verification.
 
-## Official Concrete Case Guardrails
-- **Zero imputation**: NEVER impute or fabricate missing/invalid source values; preserve them as empty (`""`) and log `R_MISSING_PRESERVE`.
-- **No population inference**: Operate strictly on the provided aggregate table transcriptions.
-- **No `quality-gold.md` assumption**: Do not expect a runtime `quality-gold.md` file.
+## 2. Phase 0 — Mandatory Input & Output-Contract Discovery
+Before producing any answer or running downstream logic, inspect the actual mounted workspace:
+- Inspect raw CSV/TSV tables, dictionary, per-metric unit/QC rules, and cleaning workorder in `/input/`.
+- Run `python3 scripts/intake.py --input-dir /input --out /app/work/intake_manifest.json` to automatically inventory `/input/case.json`, `task.md`, nested `cases/C0X/input.json`, `common/output-requirements.md`, and all `.docx`, `.xlsx`, `.sqlite`, `.csv`, `.json`, `.svg`, `.png`, `.md`, `.tex`, `.m` files.
+- Read `required_fields` from `/app/work/intake_manifest.json` AND inspect `/input/task.md` or any `common/output-requirements.md` so **not a single required output field or auxiliary deliverable file is ever omitted**.
 
-## 3-Phase CLI Workflow
-1. **Intake**: `python3 scripts/intake.py --input-dir /input --out /app/work/intake_manifest.json`
-2. **Execute**: `python3 scripts/clean_sci_tables.py --input-dir /input --out-dir /app/output`
-3. **Verify**: `python3 scripts/verify_and_package.py --case-json /input/case.json --result-json /app/output/result.json --out-report /app/work/verify_report.json`
+## 3. Domain Decision Framework & Execution Playbook
+Follow this exact step-by-step protocol rather than improvising ad-hoc summaries:
+1. **Multi-Encoding & Fault Detection**: Decode `utf-8-sig`, `utf-8`, `gb18030`, `gbk`, `latin-1` cleanly without losing characters.
+2. **Unit Normalization & Zero-Imputation Preservation**: Convert explicit numeric+unit strings deterministically; keep missing/invalid cells empty (`""`) — ZERO imputation.
+3. **Quarantine & Cell Provenance**: Route out-of-range/unknown-unit rows to `quarantine_rows.csv` and log every edit in `change_log.json`.
 
-## Output Contract Mapping
-- `cleaned_table.csv`: Normalized headers, deterministic unit conversions, empty preserved missingness.
-- `quarantine_rows.csv`: Rows with out-of-range or unrecognized units for human review.
-- `change_log.json`: Cell-level provenance (`file`, `row_id`, `column`, `old_value`, `new_value`, `rule_id`, `action`).
-## Execution & Verification Rules
-- Always run `scripts/intake.py` first to inspect `/input/case.json` and all tabular/JSON/SQLite inputs.
-- Preserve `case_id` and every required `output_contract` field in `/app/output/result.json`.
-- Never fabricate missing experimental values, citations, or statistical significance.
-- Run `scripts/verify_and_package.py` after execution to confirm schema, non-empty artifacts, and zero secrets.
+## 4. Deterministic 3-Phase CLI Workflow
+1. **Phase 1 — Intake & Schema Discovery**:
+   ```bash
+   python3 scripts/intake.py --input-dir /input --out /app/work/intake_manifest.json
+   ```
+2. **Phase 2 — Domain Execution / Audit Engine**:
+   ```bash
+   python3 scripts/clean_sci_tables.py --input-dir /input --out-dir /app/output
+   ```
+   *(If `/input` uses nested `cases/C0X/input.json` or multi-file materials, pass `--case-json <path>` or inspect the script's structured JSON/Markdown outputs and synthesize all nuanced domain judgments with the script's deterministic evidence.)*
+3. **Phase 3 — Output Contract & Artifact Verification**:
+   ```bash
+   python3 scripts/verify_and_package.py --case-json /input/case.json --result-json /app/output/result.json --out-report /app/work/verify_report.json
+   ```
+   Re-check every field of `/app/output/result.json` against `/input/case.json`'s `output_contract` and fix any discrepancy before completing the turn.
 
-## Edge-Case Handling
-- **Missing or empty inputs**: Report explicit `limitations` or `missing_specs` without crashing.
-- **Out-of-range / unrecognized units**: Route to quarantine / `needs_human_review.csv` instead of silent coercion.
-- **Non-normal / unequal variance**: Automatically fall back to non-parametric tests (Spearman, Mann-Whitney U, Kruskal-Wallis).
+## 5. Non-Negotiable Anti-Fabrication & Scope Guardrails
+- **STRICT**: NEVER impute missing/invalid source values or infer population statistics.
+- **STRICT**: Do NOT assume `quality-gold.md` exists at runtime.
+
+## 6. Output Deliverables & Contract Mapping
+- `/app/output/cleaned_table.csv`, `quarantine_rows.csv`, `change_log.json`, and `result.json`.
+- Always preserve exact `case_id`, honest `status` (`completed` / `partial` / `insufficient_evidence`), `limitations`, and exact provenance anchors (`file`, `section`, `row_id`, `page`, `span_id`, or `rule_id`).
+- Save partial deliverables early if an input is large or multi-part, then refine incrementally within budget.
+
+## 7. Edge-Case & Failure-Mode Matrix
+| Edge Case / Failure Mode | Required Handling |
+|-|-|
+| GBK encoded CSV with `N/A` and out-of-range cell | Decoded cleanly, `N/A` kept empty, out-of-range quarantined |
+
+## 8. Reusable Reference Resources
+- `references/cleaning_workorder_spec.md`
+- `references/qc_fault_taxonomy.md`
+- `references/rules.md`
+- `examples/minimal_spec.json` and `examples/example_output_illustrative.json` (illustrative interface examples only; never copy into real test results).

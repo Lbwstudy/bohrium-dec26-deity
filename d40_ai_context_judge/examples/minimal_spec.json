@@ -1,3 +1,5 @@
 {
-  "skill": "ai-context-judge"
+  "skill": "ai-context-judge",
+  "challenge_id": "ai-53cb5f80",
+  "core_script": "judge_ai_context.py"
 }

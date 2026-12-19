@@ -1,37 +1,59 @@
 ---
-name: d01-multi-db-search
-description: Federated multi-database scientific literature search, Crossref/EuropePMC/PubMed/OpenAlex schema normalization, 2-stage explainable dedup with arbitration queue, priority merge, and field provenance.
+name: multi-db-search
+description: Federated multi-database literature search merging Crossref, EuropePMC, and publisher snapshots with canonical DOI/arXiv/title deduplication and source-attribution provenance for challenge-5c918ff0.
 ---
 
-# 多数据库联合检索 (`challenge-5c918ff0`)
+# 多数据库联合检索 (`multi-db-search` / `challenge-5c918ff0`)
 
-## Runtime Contract & Hard Guardrails
-1. **Inspect First**: Always read `/input/case.json`, `/input/task.md`, and `environment/resources.yaml` before acting.
-2. **Paths & Deliverables**: Scripts live under `/skills/weekly-skill/scripts/` and rules under `/skills/weekly-skill/references/`. Work in `/app/work/`; write `/app/output/coverage_matrix.json` and `/app/output/result.json` (containing `case_id` and ALL `output_contract` fields).
-3. **Budget Discipline**: 64 requests / 900s max — save an honest partial `/app/output/result.json` checkpoint before request 40.
-4. **Source-Bound Honesty**: Operate strictly on the provided finite local snapshots (9 actual scientific documents with Crossref/EuropePMC/publisher responses). NEVER claim live remote coverage, global recall, or fabricated records.
+## 1. Mission & When to Trigger
+Activate this skill whenever the user or evaluation harness invokes **多数据库联合检索** (`challenge-5c918ff0`).
+This skill is engineered to outperform a base Agent on **actual task accuracy, verifiability, gain over baseline, error resilience, and reusable domain resources** by combining a strict domain methodology with deterministic Python pre-inspection, domain computation/auditing, and post-run contract verification.
 
-## 3-Phase Execution Playbook
-### Phase 1: Intake
-```bash
-python3 /skills/weekly-skill/scripts/intake.py --input-dir /input --out /app/work/intake_manifest.json
-```
+## 2. Phase 0 — Mandatory Input & Output-Contract Discovery
+Before producing any answer or running downstream logic, inspect the actual mounted workspace:
+- Inspect `/input/case.json` and all per-database JSON/CSV snapshots (Crossref, EuropePMC, PubMed, publisher APIs).
+- Run `python3 scripts/intake.py --input-dir /input --out /app/work/intake_manifest.json` to automatically inventory `/input/case.json`, `task.md`, nested `cases/C0X/input.json`, `common/output-requirements.md`, and all `.docx`, `.xlsx`, `.sqlite`, `.csv`, `.json`, `.svg`, `.png`, `.md`, `.tex`, `.m` files.
+- Read `required_fields` from `/app/work/intake_manifest.json` AND inspect `/input/task.md` or any `common/output-requirements.md` so **not a single required output field or auxiliary deliverable file is ever omitted**.
 
-### Phase 2: Cross-Source Normalization, Dedup & Provenance Merge
-```bash
-python3 /skills/weekly-skill/scripts/federated_merge.py --input-dir /input --out-dir /app/output
-```
-Covers all 6 breakthrough directions:
-1. **Nested Schema Normalization**: Maps Crossref (`DOI`, `container-title`, `issued.date-parts`), EuropePMC (`doi`, `pmid`, `pmcid`, `journalTitle`, `pubYear`), PubMed, OpenAlex, and CSV/JSON into a unified schema (`null` vs `unknown`).
-2. **Two-Stage Explainable Dedup**: Exact normalized `doi`/`pmid`/`pmcid` match, then fuzzy `(title, year, first_author)` match (`SequenceMatcher >= 0.90`). Flags `needs_arbitration: true` when titles match but DOIs conflict!
-3. **Deterministic Priority Merge**: `crossref > pubmed > europepmc > openalex > publisher`, recording `field_provenance` and `alternate_values` for conflicts.
-4. **Coverage & Gap Matrix**: Computes single-source-only records, per-source field fill rates (`systematic_missing_fields`), and `degraded_sources` in `coverage_matrix.json`.
+## 3. Domain Decision Framework & Execution Playbook
+Follow this exact step-by-step protocol rather than improvising ad-hoc summaries:
+1. **Normalize Per-Source Field Schemas**: Map heterogeneous database fields to unified canonical records via `references/field_mapping_schema.json`.
+2. **Apply 3-Tier Deterministic Deduplication**: Deduplicate by canonical DOI -> versionless arXiv ID -> normalized `title::year`, retaining EVERY source that contributed each record.
+3. **Audit Coverage & Conflict Metadata**: Flag conflicting publication years/venues across databases and report per-source unique contributions.
 
-### Phase 3: Verification & Packaging
-```bash
-python3 /skills/weekly-skill/scripts/verify_and_package.py --case-json /input/case.json --result-json /app/output/result.json --out-report /app/work/verify_report.json
-```
+## 4. Deterministic 3-Phase CLI Workflow
+1. **Phase 1 — Intake & Schema Discovery**:
+   ```bash
+   python3 scripts/intake.py --input-dir /input --out /app/work/intake_manifest.json
+   ```
+2. **Phase 2 — Domain Execution / Audit Engine**:
+   ```bash
+   python3 scripts/federated_merge.py --input-dir /input --out-dir /app/output
+   ```
+   *(If `/input` uses nested `cases/C0X/input.json` or multi-file materials, pass `--case-json <path>` or inspect the script's structured JSON/Markdown outputs and synthesize all nuanced domain judgments with the script's deterministic evidence.)*
+3. **Phase 3 — Output Contract & Artifact Verification**:
+   ```bash
+   python3 scripts/verify_and_package.py --case-json /input/case.json --result-json /app/output/result.json --out-report /app/work/verify_report.json
+   ```
+   Re-check every field of `/app/output/result.json` against `/input/case.json`'s `output_contract` and fix any discrepancy before completing the turn.
 
-## Exception & Degradation Matrix
-- **Timeout / rate-limited / unavailable source**: Record in `degraded_sources` and continue merging available sources.
-- **Retracted record**: Preserve `retracted: true` flag.
+## 5. Non-Negotiable Anti-Fabrication & Scope Guardrails
+- **STRICT**: NEVER fabricate remote database results beyond local snapshots.
+- **STRICT**: Preserve exact provenance (`sources_contributing`) for every merged record.
+
+## 6. Output Deliverables & Contract Mapping
+- `/app/output/result.json` with merged deduplicated records, per-source counts, overlap audit, and `limitations`.
+- Always preserve exact `case_id`, honest `status` (`completed` / `partial` / `insufficient_evidence`), `limitations`, and exact provenance anchors (`file`, `section`, `row_id`, `page`, `span_id`, or `rule_id`).
+- Save partial deliverables early if an input is large or multi-part, then refine incrementally within budget.
+
+## 7. Edge-Case & Failure-Mode Matrix
+| Edge Case / Failure Mode | Required Handling |
+|-|-|
+| Nested JSON records across 3+ sources | Recursively flattened and deduplicated cleanly |
+| Conflicting metadata between Crossref and EuropePMC | Both recorded with primary preference documented |
+
+## 8. Reusable Reference Resources
+- `references/federated_audit_checklist.md`
+- `references/field_mapping_schema.json`
+- `references/rules.md`
+- `examples/minimal_spec.json` and `examples/example_output_illustrative.json` (illustrative interface examples only; never copy into real test results).

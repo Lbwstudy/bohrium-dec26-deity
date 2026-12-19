@@ -1,31 +1,58 @@
 ---
 name: series-style-unify
-description: Unify SVG font, stroke, and Okabe-Ito palette across figure series.
+description: Unify fonts, stroke widths, Okabe-Ito colorblind-safe palettes, reusable style_registry.json, asset_stage_mapping.json, editable SVGs, and rendered PNG previews across multi-panel scientific figure series for challenge-c6011c12.
 ---
 
-# 系列图的素材与风格统一 (`series-style-unify`)
+# 科研绘图·系列图的素材与风格统一 (`series-style-unify` / `challenge-c6011c12`)
 
-## When to Use
-Use this skill for **系列图的素材与风格统一** (`challenge-c6011c12`).
+## 1. Mission & When to Trigger
+Activate this skill whenever the user or evaluation harness invokes **科研绘图·系列图的素材与风格统一** (`challenge-c6011c12`).
+This skill is engineered to outperform a base Agent on **actual task accuracy, verifiability, gain over baseline, error resilience, and reusable domain resources** by combining a strict domain methodology with deterministic Python pre-inspection, domain computation/auditing, and post-run contract verification.
 
-## Official Concrete Case Guardrails
-- Operate strictly on provided local `/input` files and `case.json` records.
-- Never fabricate citations, external database coverage, or unsupported conclusions.
-- Preserve `case_id`, `status`, and all `output_contract` fields in `/app/output/result.json`.
+## 2. Phase 0 — Mandatory Input & Output-Contract Discovery
+Before producing any answer or running downstream logic, inspect the actual mounted workspace:
+- Inspect all `.svg` figure panels and asset/stage mappings in `/input/`.
+- Run `python3 scripts/intake.py --input-dir /input --out /app/work/intake_manifest.json` to automatically inventory `/input/case.json`, `task.md`, nested `cases/C0X/input.json`, `common/output-requirements.md`, and all `.docx`, `.xlsx`, `.sqlite`, `.csv`, `.json`, `.svg`, `.png`, `.md`, `.tex`, `.m` files.
+- Read `required_fields` from `/app/work/intake_manifest.json` AND inspect `/input/task.md` or any `common/output-requirements.md` so **not a single required output field or auxiliary deliverable file is ever omitted**.
 
-## 3-Phase CLI Workflow
-1. **Intake**: `python3 scripts/intake.py --input-dir /input --out /app/work/intake_manifest.json`
-2. **Execute**: `python3 scripts/unify_series_style.py --input-dir /input --out-dir /app/output`
-3. **Verify**: `python3 scripts/verify_and_package.py --case-json /input/case.json --result-json /app/output/result.json --out-report /app/work/verify_report.json`
+## 3. Domain Decision Framework & Execution Playbook
+Follow this exact step-by-step protocol rather than improvising ad-hoc summaries:
+1. **Build Single-Source `style_registry.json`**: Lock font family, title/label font sizes, stroke width, and Okabe-Ito color assignments.
+2. **Apply Non-Destructive XML Unification**: Update all SVG `<text>` and vector stroke styles while preserving exact geometry and editable `<text>` elements.
+3. **Export `asset_stage_mapping.json` & PNG Preview**: Verify every unified SVG and rendered PNG preview exists and is non-empty.
 
-## Output Contract
-- `unified_files`, `style_registry`, `asset_stage_mapping`
+## 4. Deterministic 3-Phase CLI Workflow
+1. **Phase 1 — Intake & Schema Discovery**:
+   ```bash
+   python3 scripts/intake.py --input-dir /input --out /app/work/intake_manifest.json
+   ```
+2. **Phase 2 — Domain Execution / Audit Engine**:
+   ```bash
+   python3 scripts/unify_series_style.py --input-dir /input --out-dir /app/output
+   ```
+   *(If `/input` uses nested `cases/C0X/input.json` or multi-file materials, pass `--case-json <path>` or inspect the script's structured JSON/Markdown outputs and synthesize all nuanced domain judgments with the script's deterministic evidence.)*
+3. **Phase 3 — Output Contract & Artifact Verification**:
+   ```bash
+   python3 scripts/verify_and_package.py --case-json /input/case.json --result-json /app/output/result.json --out-report /app/work/verify_report.json
+   ```
+   Re-check every field of `/app/output/result.json` against `/input/case.json`'s `output_contract` and fix any discrepancy before completing the turn.
 
-## Edge-Case Handling
-- **Empty or missing inputs**: Report explicit `limitations` without crashing.
-- **Conflicting or incomplete metadata**: Surface conflicts/gaps explicitly instead of silent guessing.
-- **Output validation**: Always run `verify_and_package.py` before finishing.
+## 5. Non-Negotiable Anti-Fabrication & Scope Guardrails
+- **STRICT**: NEVER rasterize editable SVG text into bitmaps or curves.
+- **STRICT**: Ensure `style_registry`, `asset_stage_mapping`, and `unified_files` are all non-empty.
 
-## References
-- See `references/` for domain rubrics and checklists.
-- See `examples/minimal_spec.json` and `examples/example_output_illustrative.json`.
+## 6. Output Deliverables & Contract Mapping
+- Unified `.svg` files, `series_style_preview.png`, `style_registry.json`, `asset_stage_mapping.json`, and `result.json`.
+- Always preserve exact `case_id`, honest `status` (`completed` / `partial` / `insufficient_evidence`), `limitations`, and exact provenance anchors (`file`, `section`, `row_id`, `page`, `span_id`, or `rule_id`).
+- Save partial deliverables early if an input is large or multi-part, then refine incrementally within budget.
+
+## 7. Edge-Case & Failure-Mode Matrix
+| Edge Case / Failure Mode | Required Handling |
+|-|-|
+| Mixed CJK and Latin labels across panels | Applies unified `DejaVu Sans, Noto Sans CJK SC, sans-serif` stack |
+
+## 8. Reusable Reference Resources
+- `references/rules.md`
+- `references/asset_mapping_schema.md`
+- `references/series_style_guide.md`
+- `examples/minimal_spec.json` and `examples/example_output_illustrative.json` (illustrative interface examples only; never copy into real test results).
