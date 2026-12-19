@@ -9,3 +9,7 @@
 2. Comparison with cited prior work (exact mechanisms/differences only from input).
 3. Concrete, non-apologetic methodological limitations.
 4. Evidence-bounded conclusion & next testable step.
+
+## Concrete EN/ZH Hedge Calibration
+- **Legitimate Scope Limitation (KEEP)**: "Sample size (n=24) limits generalization to pediatric cohorts." / "样本量（n=24）限制了向儿科队列的外推。"
+- **Vague AI Hedging (REMOVE)**: "It is worth noting that these findings might potentially suggest..." / "值得注意的是，这些发现或许可能表明……"

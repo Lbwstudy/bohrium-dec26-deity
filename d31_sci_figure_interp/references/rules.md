@@ -9,3 +9,6 @@
 - **Truncated Y-axis or log scale**: Explicitly warn reader so visual slope is not misinterpreted as linear magnitude
 - **Low-resolution or clipped text**: Flag `low_resolution_warning` and abstain on unreadable tick values
 - **Caption-vs-plot discrepancy**: Report both caption claim and visual observation explicitly
+
+## Panel-by-Panel Axis & Uncertainty Readback
+- Inventory every panel (A, B, C...) with exact axis labels, units, scale (linear/log), and error-bar/CI meaning before interpreting trends.

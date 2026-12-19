@@ -7,3 +7,6 @@
 ## Edge-Case Matrix
 - **Contradictory sources on same sub-question**: Graded `conflicting` with both sides cited
 - **Zero matching sources**: Graded `insufficient` and logged in `evidence_gaps`
+
+## Verbatim Evidence & Contradiction Matrix
+- Bind every synthesized claim to a verbatim quote + source ID, and explicitly tabulate conflicting findings.

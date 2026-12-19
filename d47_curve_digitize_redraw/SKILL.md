@@ -1,6 +1,6 @@
 ---
 name: curve-digitize-redraw
-description: Digitize 2D line/bar scientific plot images (PNG/JPG) using meta.json axis/series calibration (linear, log, or plot-box fraction Y-axis) into exact `data.csv` (series,x,y) and truly editable vector `figure.svg` (`<text>` + vector primitives, zero embedded raster) via `digitize.py <image> <meta.json> <out_dir>` for challenge-c429b75d.
+description: "Digitize 2D line/bar scientific plot images (PNG/JPG) using meta.json axis/series calibration (linear, log, or plot-box fraction Y-axis) into exact data.csv (series,x,y) and truly editable vector figure.svg (<text> + vector primitives, zero embedded raster) via digitize.py <image> <meta.json> <out_dir> for challenge-c429b75d."
 ---
 
 # 科研绘图·曲线图片的数据恢复与可编辑重绘 (`curve-digitize-redraw` / `challenge-c429b75d`)
@@ -68,3 +68,9 @@ Follow this exact step-by-step protocol rather than improvising ad-hoc summaries
 - **NEVER let a helper script overwrite hidden `output_contract` fields**: Run the Phase 2 helper script writing JSON diagnostics to `/app/work/tool_output.json` (e.g. `--out /app/work/tool_output.json`) while saving auxiliary plots/CSVs/SVGs to `/app/output/`.
 - **Synthesize Final `/app/output/result.json`**: Read `/input/case.json`'s `output_contract` (and `common/output-requirements.md` if present), then merge the deterministic evidence from `/app/work/tool_output.json` with your full domain reasoning into `/app/output/result.json` so **100% of `required_fields` + exact `case_id` are satisfied**.
 - **Final Gate**: Run `python3 scripts/verify_and_package.py --case-json /input/case.json --result-json /app/output/result.json --out-report /app/work/verify_report.json` and confirm `"passed": true` before finishing.
+
+## 7. Visual QA & Calibration Override Loop
+1. Run `python3 digitize.py <image> <meta.json> <out_dir>` first.
+2. Inspect `debug_overlay.png` (green `plot_box` + magenta sampled points) and `figure_preview.png` against the input image.
+3. If an inner legend or unusual margin shifts the auto-detected box, re-run with `--plot-box x0,y0,x1,y1` and `--exclude-box x0,y0,x1,y1`.
+4. Confirm `/app/output/data.csv` (`series,x,y`), `/app/output/figure.svg` (`<text>` + vector primitives, zero embedded raster), and `/app/output/result.json`.

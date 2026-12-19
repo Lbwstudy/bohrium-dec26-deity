@@ -1,6 +1,6 @@
 ---
 name: paper-writing-from-mat
-description: Assemble source-grounded IMRaD scientific manuscripts from heterogeneous research materials (notes, tables, code/metrics, references) with strict claim-to-material traceability and explicit [MISSING_MATERIAL] gap markers for challenge-308a6fdc.
+description: "Assemble source-grounded IMRaD scientific manuscripts from heterogeneous research materials (notes, tables, code/metrics, references) with strict claim-to-material traceability and explicit [MISSING_MATERIAL] gap markers for challenge-308a6fdc."
 ---
 
 # 基于研究材料撰写科研论文 (`paper-writing-from-mat` / `challenge-308a6fdc`)
@@ -68,3 +68,11 @@ Follow this exact step-by-step protocol rather than improvising ad-hoc summaries
 - **NEVER let a helper script overwrite hidden `output_contract` fields**: Run the Phase 2 helper script writing JSON diagnostics to `/app/work/tool_output.json` (e.g. `--out /app/work/tool_output.json`) while saving auxiliary plots/CSVs/SVGs to `/app/output/`.
 - **Synthesize Final `/app/output/result.json`**: Read `/input/case.json`'s `output_contract` (and `common/output-requirements.md` if present), then merge the deterministic evidence from `/app/work/tool_output.json` with your full domain reasoning into `/app/output/result.json` so **100% of `required_fields` + exact `case_id` are satisfied**.
 - **Final Gate**: Run `python3 scripts/verify_and_package.py --case-json /input/case.json --result-json /app/output/result.json --out-report /app/work/verify_report.json` and confirm `"passed": true` before finishing.
+
+## 8. Final Pre-Delivery Self-Check (5-Dimension Rubric Alignment)
+Before finishing, verify all 5 dimensions:
+1. **Contract Completeness**: Every `output_contract` key and auxiliary deliverable file exists and is non-empty.
+2. **Zero Fabrication**: All numbers, citations, IDs, and quotes trace directly to `/input` or deterministic script outputs.
+3. **Edge-Case & Limitation Disclosure**: Explicitly state any missing inputs, assumptions, or scope boundaries.
+4. **Cross-Check**: Reconcile script JSON/CSV outputs against raw `/input` materials.
+5. **Clean Formatting**: Valid UTF-8 JSON/Markdown/CSV/SVG with no placeholder tokens.

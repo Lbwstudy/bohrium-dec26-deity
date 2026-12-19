@@ -11,3 +11,7 @@
 3. **C03 — 双用途译稿与版本切换 (Dual-Purpose Translation & Version Switch)**:
    - Explicitly separate **Version A (Faithful/Literal Academic Translation)** and **Version B (Target-Purpose Adapted Version)**.
    - Verify no factual drift or unauthorized omission between versions.
+
+## Protected-Span Lock & Mode Switch
+- Lock all equations, code/identifiers, quoted evidence, and citation keys before switching editing modes.
+- Explicitly log which boundary rule triggered each mode transition.

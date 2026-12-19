@@ -5,3 +5,6 @@
 
 ## Edge-Case Matrix
 - **Duplicate records across two sources**: Deduplicated prior to screening so PRISMA counts remain exact
+
+## PRISMA Arithmetic Invariant
+- Enforce `identified - duplicates == screened == excluded_title_abs + full_text_assessed` with zero silent drops.

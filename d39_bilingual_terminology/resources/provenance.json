@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "authority_ranking": [
+    "ISO/IEC/IEEE Standards",
+    "Peer-Reviewed Terminologies",
+    "Domain Corpora",
+    "Draft Glossaries"
+  ],
+  "sources_file": "resources/sources.json",
+  "library_file": "resources/existing-library.json",
+  "pending_file": "resources/pending-verification.json",
+  "policy": "Zero unverified additions; defer missing evidence to pending-verification.json; resolve conflicts by authority_ranking."
+}

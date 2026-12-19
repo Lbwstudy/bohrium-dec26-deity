@@ -16,3 +16,8 @@ Deterministic scripts only flag surface forms. Editorial judgment requires verif
 1. Does removing/flagging this harm a definition, causal condition, or limitation scope? -> `应保留`.
 2. Does the candidate report a negative or null result (`no significant difference`)? -> `应保留`.
 3. Did we accidentally write a rewritten paragraph? -> DELETE rewrite; keep only `handling_direction`.
+
+## Binary Decision Calibration (T = 0.4*R + 0.2*V + 0.4*S)
+- Output ONLY `"应修改"` or `"应保留"` per candidate anchor; never rewrite source text or expand candidate scope.
+- **应保留**: Enumerated method steps, explicit definition clauses, or evidence-bounded comparative statements.
+- **应修改**: Empty transitional filler or ungrounded intensifiers lacking evidentiary backing.

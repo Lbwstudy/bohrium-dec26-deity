@@ -1,6 +1,6 @@
 ---
 name: file-ingest-version
-description: Ingest research files with SHA-256 checksums, exact duplicate clustering, parent-child version lineage graphs, and immutable non-destructive archive ledgers for challenge-2bfd9194.
+description: "Ingest research files with SHA-256 checksums, exact duplicate clustering, parent-child version lineage graphs, and immutable non-destructive archive ledgers for challenge-2bfd9194."
 ---
 
 # 科研资料库入库与版本归档 (`file-ingest-version` / `challenge-2bfd9194`)
@@ -61,3 +61,11 @@ Follow this exact step-by-step protocol rather than improvising ad-hoc summaries
 - **NEVER let a helper script overwrite hidden `output_contract` fields**: Run the Phase 2 helper script writing JSON diagnostics to `/app/work/tool_output.json` (e.g. `--out /app/work/tool_output.json`) while saving auxiliary plots/CSVs/SVGs to `/app/output/`.
 - **Synthesize Final `/app/output/result.json`**: Read `/input/case.json`'s `output_contract` (and `common/output-requirements.md` if present), then merge the deterministic evidence from `/app/work/tool_output.json` with your full domain reasoning into `/app/output/result.json` so **100% of `required_fields` + exact `case_id` are satisfied**.
 - **Final Gate**: Run `python3 scripts/verify_and_package.py --case-json /input/case.json --result-json /app/output/result.json --out-report /app/work/verify_report.json` and confirm `"passed": true` before finishing.
+
+## 8. Final Pre-Delivery Self-Check (5-Dimension Rubric Alignment)
+Before finishing, verify all 5 dimensions:
+1. **Contract Completeness**: Every `output_contract` key and auxiliary deliverable file exists and is non-empty.
+2. **Zero Fabrication**: All numbers, citations, IDs, and quotes trace directly to `/input` or deterministic script outputs.
+3. **Edge-Case & Limitation Disclosure**: Explicitly state any missing inputs, assumptions, or scope boundaries.
+4. **Cross-Check**: Reconcile script JSON/CSV outputs against raw `/input` materials.
+5. **Clean Formatting**: Valid UTF-8 JSON/Markdown/CSV/SVG with no placeholder tokens.

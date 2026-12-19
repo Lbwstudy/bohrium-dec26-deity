@@ -11,3 +11,7 @@
 - Hollow boosters: `groundbreaking`, `revolutionary`, `unprecedented`, `开创性`, `颠覆性`, `前所未有`.
 - Throat-clearing openers: `It is worth noting that`, `In the realm of`, `值得注意的是`, `不可否认的是`.
 - Redundant contrast/symmetry padding that adds no new scientific information.
+
+## Faithful Polish Invariants
+- Preserve 100% of numeric values, units, statistical p-values, citations, and epistemic hedges.
+- Improve clause flow and conciseness without introducing new causal claims.
