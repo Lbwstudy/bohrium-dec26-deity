@@ -1,6 +1,6 @@
 ---
 name: curve-digitize-redraw
-description: Recover curve data from PNG/JPG and redraw editable vector SVG.
+description: Recover multi-series curve data from PNG/JPG (linear/log/fraction) and redraw editable vector SVG (`<text>`).
 ---
 
 # 曲线图片的数据恢复与可编辑重绘 (`curve-digitize-redraw`)
@@ -19,7 +19,7 @@ Use this skill for **曲线图片的数据恢复与可编辑重绘** (`challenge
 3. **Verify**: `python3 scripts/verify_and_package.py --case-json /input/case.json --result-json /app/output/result.json --out-report /app/work/verify_report.json`
 
 ## Output Contract
-- `digitized_data.csv`, `figure.svg`, `figure_preview.png`
+- `digitized_data.csv`, `figure.svg` (editable `<text>`), `figure_preview.png`
 
 ## Edge-Case Handling
 - **Empty or missing inputs**: Report explicit `limitations` without crashing.

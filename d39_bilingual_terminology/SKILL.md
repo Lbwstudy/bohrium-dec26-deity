@@ -1,6 +1,6 @@
 ---
 name: bilingual-terminology
-description: Build bilingual EN/ZH termbases with conflict detection and provenance.
+description: Build and audit bilingual EN/ZH termbases across C01 (audit), C02 (build), C03 (maintain) with provenance.
 ---
 
 # 专业领域中英术语库建设 (`bilingual-terminology`)
@@ -19,7 +19,7 @@ Use this skill for **专业领域中英术语库建设** (`challenge-4ca18f1d`).
 3. **Verify**: `python3 scripts/verify_and_package.py --case-json /input/case.json --result-json /app/output/result.json --out-report /app/work/verify_report.json`
 
 ## Output Contract
-- `termbase.csv`, `conflicts`
+- `termbase.csv`, `pending_verification.json`, `changes.json`
 
 ## Edge-Case Handling
 - **Empty or missing inputs**: Report explicit `limitations` without crashing.
