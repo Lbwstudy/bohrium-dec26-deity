@@ -1,3 +1,5 @@
 {
-  "skill": "bilingual-terminology"
+  "skill": "bilingual-terminology",
+  "challenge_id": "challenge-4ca18f1d",
+  "core_script": "build_termbase.py"
 }

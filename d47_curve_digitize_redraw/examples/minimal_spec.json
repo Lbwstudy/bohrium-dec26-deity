@@ -1,3 +1,5 @@
 {
-  "skill": "curve-digitize-redraw"
+  "skill": "curve-digitize-redraw",
+  "challenge_id": "challenge-c429b75d",
+  "core_script": "digitize.py"
 }

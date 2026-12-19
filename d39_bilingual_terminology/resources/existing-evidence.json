@@ -1,0 +1,122 @@
+[
+  {
+    "term_id": "T001",
+    "source_id": "S001",
+    "evidence_note": "Weighted aggregation over sequence representations via query-key compatibility.",
+    "status": "confirmed_in_source"
+  },
+  {
+    "term_id": "T002",
+    "source_id": "S001",
+    "evidence_note": "Attention relating different positions of a single sequence to compute its representation.",
+    "status": "confirmed_in_source"
+  },
+  {
+    "term_id": "T003",
+    "source_id": "S001",
+    "evidence_note": "Parallel projection of queries, keys, and values into multiple representation subspaces.",
+    "status": "confirmed_in_source"
+  },
+  {
+    "term_id": "T004",
+    "source_id": "S001",
+    "evidence_note": "Sinusoidal or learned vectors injected to represent token order in non-recurrent architectures.",
+    "status": "confirmed_in_source"
+  },
+  {
+    "term_id": "T005",
+    "source_id": "S002",
+    "evidence_note": "Feature-wise normalization computed across all hidden units within a single sample.",
+    "status": "confirmed_in_source"
+  },
+  {
+    "term_id": "T006",
+    "source_id": "S003",
+    "evidence_note": "Identity skip pathway adding layer input to layer output to ease deep gradient flow.",
+    "status": "confirmed_in_source"
+  },
+  {
+    "term_id": "T007",
+    "source_id": "S004",
+    "evidence_note": "Resampling protocol partitioning data into k folds to estimate out-of-sample error without leakage.",
+    "status": "confirmed_in_source"
+  },
+  {
+    "term_id": "T008",
+    "source_id": "S005",
+    "evidence_note": "Expected proportion of false rejections among all rejected null hypotheses (Benjamini-Hochberg).",
+    "status": "confirmed_in_source"
+  },
+  {
+    "term_id": "T009",
+    "source_id": "S004",
+    "evidence_note": "Penalty term added to objective functions (e.g. L2 Ridge) to control model complexity and variance.",
+    "status": "confirmed_in_source"
+  },
+  {
+    "term_id": "T010",
+    "source_id": "S004",
+    "evidence_note": "First-order iterative optimization updating parameters opposite to objective gradient.",
+    "status": "confirmed_in_source"
+  },
+  {
+    "term_id": "T011",
+    "source_id": "S006",
+    "evidence_note": "Quantitative magnitude of a phenomenon (e.g. Cohen's d, eta-squared) independent of sample size.",
+    "status": "confirmed_in_source"
+  },
+  {
+    "term_id": "T012",
+    "source_id": "S006",
+    "evidence_note": "Interval estimator expected to cover the true population parameter at a nominal confidence level.",
+    "status": "confirmed_in_source"
+  },
+  {
+    "term_id": "T013",
+    "source_id": "S004",
+    "evidence_note": "Improper use of test/future information during training or preprocessing inflating validation metrics.",
+    "status": "confirmed_in_source"
+  },
+  {
+    "term_id": "T014",
+    "source_id": "S006",
+    "evidence_note": "Non-constant error variance across predictor levels or experimental groups.",
+    "status": "confirmed_in_source"
+  },
+  {
+    "term_id": "T015",
+    "source_id": "S006",
+    "evidence_note": "Baseline statistical hypothesis positing no effect or no difference between groups.",
+    "status": "confirmed_in_source"
+  },
+  {
+    "term_id": "T016",
+    "source_id": "S006",
+    "evidence_note": "Probability of correctly rejecting a false null hypothesis given effect size, alpha, and sample size.",
+    "status": "confirmed_in_source"
+  },
+  {
+    "term_id": "T017",
+    "source_id": "S006",
+    "evidence_note": "Extraneous variable correlated with both treatment and outcome that distorts causal inference.",
+    "status": "confirmed_in_source"
+  },
+  {
+    "term_id": "T018",
+    "source_id": "S007",
+    "evidence_note": "Molecular dynamics computing interatomic forces directly from electronic structure calculations.",
+    "status": "confirmed_in_source"
+  },
+  {
+    "term_id": "T019",
+    "source_id": "S007",
+    "evidence_note": "Quantum mechanical modeling method formulating ground-state energy as a functional of electron density.",
+    "status": "confirmed_in_source"
+  },
+  {
+    "term_id": "T020",
+    "source_id": "S008",
+    "evidence_note": "Structured semantic network representing typed entities and directed relations with provenance.",
+    "status": "confirmed_in_source"
+  }
+]

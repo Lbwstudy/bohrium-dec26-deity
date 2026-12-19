@@ -1,3 +1,5 @@
 {
-  "skill": "fig-text-bilingual-fix"
+  "skill": "fig-text-bilingual-fix",
+  "challenge_id": "challenge-f2630d48",
+  "core_script": "fix_bilingual_fig_text.py"
 }

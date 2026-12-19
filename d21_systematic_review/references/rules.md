@@ -1,3 +1,7 @@
-# 系统性文献综述 Rules
+# 系统性文献综述 (challenge-51977f9b) — Operational Rules & Audit Gate
 
-- Follow `challenge-51977f9b` guardrails.
+## Mandatory Guardrails
+- Source-bound to local multi-source corpus only; NO live remote search claims.
+
+## Edge-Case Matrix
+- **Duplicate records across two sources**: Deduplicated prior to screening so PRISMA counts remain exact

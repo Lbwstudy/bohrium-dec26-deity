@@ -1,3 +1,5 @@
 {
-  "skill": "diagram-arrow-layout"
+  "skill": "diagram-arrow-layout",
+  "challenge_id": "challenge-1233bebf",
+  "core_script": "fix_diagram_arrows.py"
 }

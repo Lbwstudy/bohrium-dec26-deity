@@ -1,3 +1,5 @@
 {
-  "skill": "local-edit-version-guard"
+  "skill": "local-edit-version-guard",
+  "challenge_id": "challenge-0000dcf9",
+  "core_script": "apply_local_svg_edit.py"
 }

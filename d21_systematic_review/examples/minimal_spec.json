@@ -1,3 +1,5 @@
 {
-  "skill": "systematic-review"
+  "skill": "systematic-review",
+  "challenge_id": "challenge-51977f9b",
+  "core_script": "run_systematic_review.py"
 }

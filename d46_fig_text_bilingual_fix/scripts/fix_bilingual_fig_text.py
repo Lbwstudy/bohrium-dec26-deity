@@ -1,18 +1,37 @@
 #!/usr/bin/env python3
-"""Figure Text Correction & Bilingual EN/ZH Typography (challenge-f2630d48)."""
+"""Figure Text Correction & Bilingual EN/ZH Typography Audit Helper (challenge-f2630d48)."""
 import argparse
 import json
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Any
 
+from PIL import Image
+
 
 def fix_bilingual_text(in_dir: Path, out_dir: Path, case_data: dict[str, Any]) -> dict[str, Any]:
     repls = case_data.get("text_replacements") or {}
-    svgs = sorted(in_dir.glob("*.svg"))
+    target_lang = str(case_data.get("target_language") or case_data.get("language") or "bilingual_zh_en")
+    svgs = sorted(in_dir.rglob("*.svg"))
+    imgs = sorted(list(in_dir.rglob("*.png")) + list(in_dir.rglob("*.jpg")))
+
+    img_info = []
+    for p in imgs:
+        with Image.open(p) as im:
+            img_info.append({"file": p.name, "width": im.width, "height": im.height})
+
+    repl_lines = [f"- Replace '{k}' -> EXACT string: '{v}'" for k, v in repls.items()]
+    prompt_txt = (
+        f"Edit ONLY the text labels in this scientific figure to match target language mode: {target_lang}.\n"
+        f"Preserve ALL visual graphics, diagrams, curves, colors, and layout strictly unchanged.\n"
+        f"Character-exact text requirements:\n" + ("\n".join(repl_lines) if repl_lines else "- Fix every typo and enforce exact provided bilingual terminology.") + "\n"
+        f"Typography rules: sharp crisp rendering, zero garbled CJK strokes, zero clipped/overflowing text boxes, consistent font hierarchy."
+    )
+    prompt_p = out_dir / "bilingual_edit_prompt.txt"
+    prompt_p.write_text(prompt_txt, encoding="utf-8")
+
     out_svg = out_dir / "figure_bilingual.svg"
     edits = []
-
     if svgs:
         tree = ET.parse(svgs[0])
         root = tree.getroot()
@@ -30,13 +49,16 @@ def fix_bilingual_text(in_dir: Path, out_dir: Path, case_data: dict[str, Any]) -
     return {
         "case_id": case_data.get("case_id", "d46-case"),
         "status": "completed",
+        "target_language": target_lang,
+        "source_images": img_info,
         "text_edits": edits,
-        "artifacts": [{"path": str(out_svg), "kind": "svg"}],
+        "prompt_path": str(prompt_p),
+        "artifacts": [{"path": str(out_svg), "kind": "svg"}, {"path": str(prompt_p), "kind": "text"}],
     }
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Figure Text & Bilingual Typography Fix")
+    ap = argparse.ArgumentParser(description="Figure Text Correction & Bilingual Typography Fix")
     ap.add_argument("--input-dir", default="/input")
     ap.add_argument("--case-json", default=None)
     ap.add_argument("--out", default=None)
@@ -50,7 +72,7 @@ def main() -> int:
     res = fix_bilingual_text(in_dir, out_dir, case_data)
     out_file = Path(args.out) if args.out else out_dir / "result.json"
     out_file.write_text(json.dumps(res, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(json.dumps({"status": "ok", "edits": len(res["text_edits"])}, ensure_ascii=False))
+    print(json.dumps({"status": "ok", "edits": len(res["text_edits"])}))
     return 0
 
 

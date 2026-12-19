@@ -15,7 +15,11 @@ from scipy import stats
 def load_tabular_sources(in_dir: Path) -> dict[str, pd.DataFrame]:
     dfs: dict[str, pd.DataFrame] = {}
     for p in sorted(in_dir.rglob("*.csv")):
-        dfs[p.stem] = pd.read_csv(p)
+        for enc in ("utf-8-sig", "utf-8", "gbk", "latin-1"):
+            try:
+                dfs[p.stem] = pd.read_csv(p, encoding=enc); break
+            except Exception:
+                continue
     for p in sorted(in_dir.rglob("*.tsv")):
         dfs[p.stem] = pd.read_csv(p, sep="\t")
     for dbp in sorted(list(in_dir.rglob("*.db")) + list(in_dir.rglob("*.sqlite")) + list(in_dir.rglob("*.sqlite3"))):
@@ -91,7 +95,7 @@ def analyze_dataframe(name: str, df: pd.DataFrame) -> dict[str, Any]:
             "ci95": [round(float(s.mean()) - ci_half, 4), round(float(s.mean()) + ci_half, 4)],
             "median": round(float(s.median()), 4), "iqr": round(float(s.quantile(0.75) - s.quantile(0.25)), 4),
         }
-        _, p_w = stats.shapiro(s.iloc[:5000])
+        p_w = float(stats.shapiro(s.iloc[:5000])[1]) if float(s.std(ddof=1)) > 1e-12 else 1.0
         normality[c] = {"test": "shapiro", "p_value": round(float(p_w), 6), "normal_at_0_05": bool(p_w >= 0.05)}
 
     corr_tests, raw_p = [], []
@@ -102,6 +106,8 @@ def analyze_dataframe(name: str, df: pd.DataFrame) -> dict[str, Any]:
             if len(sub) < 5:
                 continue
             both_norm = normality.get(c, {}).get("normal_at_0_05", False) and normality.get(target, {}).get("normal_at_0_05", False)
+            if sub[c].nunique() < 2 or sub[target].nunique() < 2:
+                continue
             r, p = stats.pearsonr(sub[c], sub[target]) if both_norm else stats.spearmanr(sub[c], sub[target])
             corr_tests.append({"x": c, "y": target, "method": "pearson" if both_norm else "spearman", "r": round(float(r), 4), "p_value": round(float(p), 6), "n": int(len(sub))})
             raw_p.append(float(p))

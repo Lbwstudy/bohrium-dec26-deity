@@ -1,2 +1,7 @@
-# Quality Appraisal Rubric
-- Mark missing dimensions as `unclear_missing`.
+# 6-Dimension Quality Appraisal Rubric (challenge-bace1c46)
+1. study_design (0.20)
+2. sample_size_power (0.20)
+3. control_and_blinding (0.20)
+4. statistical_validity (0.20)
+5. reproducibility_data_code (0.10)
+6. coi_disclosure (0.10)

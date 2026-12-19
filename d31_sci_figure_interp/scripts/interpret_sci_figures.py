@@ -10,22 +10,25 @@ from PIL import Image
 
 
 def inspect_image_detail(im_p: Path) -> dict[str, Any]:
-    with Image.open(im_p) as im:
-        rgb = im.convert("RGB")
-        arr = np.asarray(rgb, dtype=float)
-        sat = arr.max(axis=2) - arr.min(axis=2)
-        non_white = np.mean(arr.min(axis=2) < 245)
-        color_ratio = float(np.mean(sat > 25))
-        return {
-            "file": im_p.name,
-            "width": im.width,
-            "height": im.height,
-            "aspect_ratio": round(im.width / max(1, im.height), 3),
-            "mode": im.mode,
-            "non_white_density": round(float(non_white), 4),
-            "colored_pixel_ratio": round(color_ratio, 4),
-            "low_resolution_warning": bool(im.width < 300 or im.height < 200),
-        }
+    try:
+        with Image.open(im_p) as im:
+            rgb = im.convert("RGB")
+            arr = np.asarray(rgb, dtype=float)
+            sat = arr.max(axis=2) - arr.min(axis=2)
+            non_white = np.mean(arr.min(axis=2) < 245)
+            color_ratio = float(np.mean(sat > 25))
+            return {
+                "file": im_p.name,
+                "width": im.width,
+                "height": im.height,
+                "aspect_ratio": round(im.width / max(1, im.height), 3),
+                "mode": im.mode,
+                "non_white_density": round(float(non_white), 4),
+                "colored_pixel_ratio": round(color_ratio, 4),
+                "low_resolution_warning": bool(im.width < 300 or im.height < 200),
+            }
+    except Exception as e:
+        return {"file": im_p.name, "error": str(e), "low_resolution_warning": True}
 
 
 def interpret_figures(in_dir: Path, case_data: dict[str, Any]) -> dict[str, Any]:

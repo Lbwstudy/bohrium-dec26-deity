@@ -1,0 +1,6 @@
+{
+  "case_id": "public-ai-sci-termbase-v1",
+  "domain": "scientific_ai_and_computing",
+  "sources_file": "../sources.json",
+  "library_file": "../existing-library.json"
+}

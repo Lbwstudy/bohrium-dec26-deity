@@ -1,3 +1,5 @@
 {
-  "skill": "lit-quality-eval"
+  "skill": "lit-quality-eval",
+  "challenge_id": "challenge-bace1c46",
+  "core_script": "eval_lit_quality.py"
 }

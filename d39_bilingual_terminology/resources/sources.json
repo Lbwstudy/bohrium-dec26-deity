@@ -1,0 +1,58 @@
+[
+  {
+    "source_id": "S001",
+    "title": "Attention Is All You Need",
+    "authors": "Vaswani et al.",
+    "year": 2017,
+    "doi": "10.48550/arXiv.1706.03762"
+  },
+  {
+    "source_id": "S002",
+    "title": "Layer Normalization",
+    "authors": "Ba et al.",
+    "year": 2016,
+    "doi": "10.48550/arXiv.1607.06450"
+  },
+  {
+    "source_id": "S003",
+    "title": "Deep Residual Learning for Image Recognition",
+    "authors": "He et al.",
+    "year": 2016,
+    "doi": "10.1109/CVPR.2016.90"
+  },
+  {
+    "source_id": "S004",
+    "title": "The Elements of Statistical Learning",
+    "authors": "Hastie, Tibshirani, Friedman",
+    "year": 2009,
+    "doi": "10.1007/978-0-387-84858-7"
+  },
+  {
+    "source_id": "S005",
+    "title": "Controlling the False Discovery Rate",
+    "authors": "Benjamini & Hochberg",
+    "year": 1995,
+    "doi": "10.1111/j.2517-6161.1995.tb02031.x"
+  },
+  {
+    "source_id": "S006",
+    "title": "Statistical Power Analysis for the Behavioral Sciences",
+    "authors": "Cohen",
+    "year": 1988,
+    "doi": "10.4324/9780203771587"
+  },
+  {
+    "source_id": "S007",
+    "title": "Self-Consistent Equations Including Exchange and Correlation Effects",
+    "authors": "Kohn & Sham",
+    "year": 1965,
+    "doi": "10.1103/PhysRev.140.A1133"
+  },
+  {
+    "source_id": "S008",
+    "title": "Knowledge Graphs",
+    "authors": "Hogan et al.",
+    "year": 2021,
+    "doi": "10.1145/3447772"
+  }
+]
